@@ -1,0 +1,73 @@
+console.log('pr'); var data_zone_pr_42495 = [];var data_zone_pr_42496 = [];function getRandomItem(data) {
+    if (!data || data.length === 0) return [];
+    const randomIndex = Math.floor(Math.random() * data.length);
+    return [data[randomIndex]]; 
+}
+
+
+
+function renderItems(containerId, data) {
+    if (window.location.pathname !== "/") return;
+
+    const box = document.getElementById(containerId);
+    if (!box || !Array.isArray(data) || data.length === 0) return;
+    if (box.dataset.loaded === "1") return;
+
+    const observer = new IntersectionObserver((entries, obs) => {
+        if (!entries[0].isIntersecting) return;
+
+        data.forEach(item => {
+            const html = `
+                <li class="shownews knswli clearfix done-get-sticker" data-locked="False" data-boxtype="timelineposition">
+                    <div class="knswli-left fl">
+                        <a href="${item.link}"
+                           title="${item.title}"
+                           class="kscliw-ava show-popup visit-popup"
+                           data-popup-url="${item.link}">
+                            <img src="${item.avata}"
+                                 title="${item.title}"
+                                 alt="${item.title}"
+                                 width="260"
+                                 height="162"
+                                 loading="lazy">
+                        </a>
+                    </div>
+
+                    <div class="knswli-right elp-list">
+                        <h4 class="knswli-title">
+                            <a href="${item.link}"
+                               title="${item.title}"
+                               data-id="${item.id || ""}"
+                               newstype="0"
+                               class="show-popup visit-popup"
+                               data-popup-url="${item.link}">
+                                ${item.title}
+                            </a>
+                        </h4>
+
+                        <span class="knswli-sapo">
+                            ${item.sapo || ""}
+                        </span>
+                    </div>
+                </li>
+            `;
+
+            if (!box.querySelector(`a[href="${item.link}"]`)) {
+                box.insertAdjacentHTML("beforeend", html);
+            }
+        });
+
+        box.dataset.loaded = "1";
+        obs.unobserve(box);
+    }, { threshold: 0.1 });
+
+    observer.observe(box);
+}
+
+
+
+
+
+
+renderItems("pr_stream_1_pc", getRandomItem(data_zone_pr_42495));
+renderItems("pr_stream_2_pc", getRandomItem(data_zone_pr_42496));

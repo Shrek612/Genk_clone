@@ -1,0 +1,1195 @@
+// global variable
+var dataBannerNative;
+var zoneId, sspId;
+var keyzone = "nativezone_" + admid.replace("native_ad_ifr_", "");
+var loggingPathFile = parent.ADMSTORAGE.logging;
+
+
+// html varibale 
+var itemSlide='', htmlNative='', cssNative='', html5IframeNative='', videoIframeNative='', bgNative='', avatarNative='';
+
+// hammer variable
+var hammerNative, elementHammer;
+
+// player variable
+var playerNative, admPlayerVideo;
+var isPlayerReady = false;
+
+// data item of listItems
+var itemsNative, listItemNative, listTitleItemsNative=[], listSapoItemsNative=[], listLandingItemsNative=[], listImageItemsNative=[], list_items_Native=[];
+
+// setup width height banner native
+var ratioBanner=1;
+ratioBanner = top.document.getElementById(keyzone).offsetWidth/636;
+
+top.document.getElementById(keyzone).style.width=ratioBanner*636 + "px";
+top.document.getElementById(keyzone).style.height=ratioBanner*300 + "px";;
+top.document.getElementById(keyzone).style.marginBottom= "20px";;
+if (typeof parent.window.admerrorload != 'undefined' && parent.window.admerrorload) {
+    var admPathFile = 'cdnstoremedia.com';
+} else {
+    var admPathFile = 'adi.admicro.vn';
+}
+
+function getBeautyText(el, maxLength) {
+	if (!el) return;
+
+	var text = el.innerText;
+
+	if (text.length <= maxLength) return text;
+
+	// Cắt tới maxLength, sau đó tìm dấu cách gần nhất phía trước
+	let truncated = text.slice(0, maxLength);
+
+	// Cắt tới dấu cách cuối cùng (tránh cắt giữa từ)
+	const lastSpace = truncated.lastIndexOf(" ");
+	if (lastSpace > -1) {
+		truncated = truncated.slice(0, lastSpace);
+	}
+
+	return truncated + "…";
+}
+
+function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+        var s;
+        s = document.createElement('script');
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+    });
+}
+
+function addCss(cssCode) {
+	var styleElement = document.createElement("style");
+  	styleElement.type = "text/css";
+  	if (styleElement.styleSheet) {
+    	styleElement.styleSheet.cssText = cssCode;
+  	} else {
+    	styleElement.appendChild(document.createTextNode(cssCode));
+  	}
+  	document.getElementsByTagName("head")[0].appendChild(styleElement);
+}
+
+function whenAvailable(name, callback) {
+    var interval = 10; // ms
+    window.setTimeout(function() {
+        if (window[name]) {
+            callback(window[name]);
+        } else {
+            whenAvailable(name, callback);
+        }
+    }, interval);
+}
+
+async function loadHammer(){
+	if (typeof Hammer == 'undefined') {
+		await loadScript(`https://cdnstoremedia.com/adt/cpc/tvcads/files/js/0920/hammer_min.js`);
+	}
+}
+loadHammer();
+
+function startBuilBanner(data){
+
+	dataBannerNative = new processDataNative(data);
+	dataBannerNative.fillDataOfItems();
+	zoneId = dataBannerNative.zoneid();
+	sspId = dataBannerNative.sspid();
+
+	
+	// check show video or html5
+	if (dataBannerNative.ischeckHtml()) {
+		html5IframeNative = `
+			<iframe width="100%" height="100%" id="html-native-${sspId}" src="${dataBannerNative.srcHtml()}"></iframe>
+		`;
+	}else{
+		videoIframeNative = `
+			<video width="640" height="360" id="video-native-${sspId}"></video>
+		`;
+
+		var paramVideoNative = {
+            file: "https://cdnstoremedia.com/adt/banners/nam2015/4043/min_html5/media/linhnguyenthinhat/2021_10_29/0035131502.mp4",
+            _site: "kenh14",
+            vast: dataBannerNative.vastNative(),
+            skipads: false,
+            autoplay: true,
+            filler: true,
+            replay: false,
+            onlyAds: true,
+            noAdSkip: true,
+            tvcOption: "native",
+            _controlbar: "hide",
+            control: true,
+            boxVideoID: "boxSponsorVideo",
+            mute: true,
+            uriLanding:dataBannerNative.linkClickNative(),
+            adThumbnail: listImageItemsNative[0],
+            poster: listImageItemsNative[0]
+        };
+        playerNative = new createPlayerNative(paramVideoNative);
+	}
+
+	//bg native
+	bgNative = `<div class="bg-banner-native" id="bg-banner-native" style="background-image:${dataBannerNative.bgNative() == "#fff" ? dataBannerNative.bgNative() : 'url(' + dataBannerNative.bgNative()+')'}"></div>`;
+
+	// avatar Native
+	avatarNative = `<div class="avatar-native" id="avatar-native">${dataBannerNative.avatarNative() == "" ? "" : '<div class="image-avatar-native"><img id="image-avatar-native" src="'+ dataBannerNative.avatarNative() +'"></div>'}</div>`;
+	
+	
+	// loop for html list item
+	for (let i = 0; i < listImageItemsNative.length; i++) {
+		itemSlide +=`
+	  		<div id= "item-${i}" class="item-native item" style="background-image: url(${ listImageItemsNative[i] });">
+	  			<div class="container-item">
+	  				<div class="left top">
+	  				${(listImageItemsNative[i]) ? '<div class="content-image"><img src="'+ listImageItemsNative[i] +'"></div>' : ""}
+	  					
+	  				</div>
+	  				<div class="right bottom content">
+	  					<div class="content-text">
+	  						${(listTitleItemsNative[i]) ? '<div class="title-item" id="title-item_'+i+'"><div class="name" id="title_'+i+'">'+ listTitleItemsNative[i] + '</div></div>' : ""}
+	  						${(listSapoItemsNative[i]) ? '<div class="sapo-item" id="sapo-item_'+i+'"><div class="des" id="sapo_'+i+'">'+ listSapoItemsNative[i] +'</div></div>' : ""}
+	  						<div class="cta-items">
+	  							<div class="btn-epic">
+	  								<div class="button" id="button_${i}"><span id="span_1_${i}">${dataBannerNative.ctaNative()}</span><span id="span_2_${i}">${dataBannerNative.ctaNative()}</span></div>
+	  							</div>
+	  						</div>
+	  					</div>
+	  				</div>
+	  			</div>
+	  		</div>
+	  	`;
+	}
+	
+	// button next and preview
+	var btnNextNative = `
+		<svg xmlns="https://www.w3.org/2000/svg" viewBox="0 0 100 53.44">
+						<g id="Layer_2" data-name="Layer 2">
+							<g id="Layer_1-2" data-name="Layer 1">
+								<path
+									d="M4.32,33H73V51.2c0,2.39,1.36,2.95,3.05,1.27l22.7-22.7a4.32,4.32,0,0,0,0-6.1L76,1C74.35-.71,73-.15,73,2.24V20.49H4.32A4.31,4.31,0,0,0,0,24.8v3.82A4.32,4.32,0,0,0,4.32,33Z" />
+							</g>
+						</g>
+					</svg>
+	`;
+
+	var btnPrevNative = `
+		<svg xmlns="https://www.w3.org/2000/svg" viewBox="0 0 100 53.44">
+						<g id="Layer_2" data-name="Layer 2">
+							<g id="Layer_1-2" data-name="Layer 1">
+								<path
+									d="M4.32,33H73V51.2c0,2.39,1.36,2.95,3.05,1.27l22.7-22.7a4.32,4.32,0,0,0,0-6.1L76,1C74.35-.71,73-.15,73,2.24V20.49H4.32A4.31,4.31,0,0,0,0,24.8v3.82A4.32,4.32,0,0,0,4.32,33Z" />
+							</g>
+						</g>
+					</svg>
+	`;
+	
+	htmlNative = `
+		<div id="adm-banner-native-${sspId}">
+			<div class"content-native">
+				<div class="top-native left-native">
+					<div class="container-iframe-native">
+						${(videoIframeNative) ? '<div class="iframe-video-native">'+videoIframeNative+'</div>' : ''}
+						${(html5IframeNative) ? '<div class="iframe-html5-native">'+html5IframeNative+'</div>' : ''}
+					</div>
+
+					${avatarNative}
+				</div>
+				<div class="bottom-native right-native">
+					<div class="cotainer-slide-native">
+						<div class="bg-item1"></div>
+						<div class="slide-native" id="slide-native">
+							${itemSlide}
+						</div>
+						<div class="btn-slide-native buttons">
+								<button id="btn-prev-native">
+									${btnPrevNative}
+								</button>
+								<button id="btn-next-native">
+									${btnNextNative}
+								</button>
+						</div>
+					</div>
+				</div>
+				${bgNative}
+			</div>
+			
+		</div>
+	`;
+
+	cssNative = `
+		body{
+			font-family: "Montserrat", sans-serif !important;
+		}
+        	#adm-banner-native-${sspId}{
+        	cursor:pointer;
+        	width:636px;
+        	height:300px;
+        	border-radius:20px;
+        	overflow:hidden;
+        	position:relative;
+        	transform: scale(${ratioBanner});
+        	transform-origin: top left;
+        }
+        .content-image, .container-iframe-native{
+        	display:none;
+        }
+        .bg-banner-native{
+        	position:absolute;
+        	width:640px;
+        	height:300px;
+        	background-position: left bottom;
+        	border-radius:20px;
+        }
+		
+		.buttons {
+				position: absolute;
+				bottom: 17px;
+				z-index: 222222;
+				text-align: right;
+				right: 5px;
+			}
+
+			.buttons button {
+				width: 30px;
+				height: 30px;
+				border-radius: 50%;
+				border: 1px solid #ffffff;
+				transition: 0.5s;
+				background: none;
+				box-sizing: border-box;
+				cursor: pointer;
+			}
+
+			.buttons button:hover {
+				transform: translateX(-5px);
+				padding-right: 20px;
+				padding-left: 0;
+			}
+
+			.buttons svg {
+				width: 16px;
+			}
+
+			.buttons svg path {
+				fill: #fff;
+			}
+
+			button#btn-prev-native {
+				left: -15px;
+				position: relative;
+			}
+
+			button#btn-prev-native svg {
+				transform: rotate(180deg);
+			}
+
+			#btn-next-native:hover {
+				transform: translateX(5px);
+				padding-left: 10px;
+				padding-right: 0;
+			}
+
+			.buttons button i {
+				font-size: 17px;
+				color: #fff;
+			}
+
+			.buttons button:hover {
+				background-color: #00000056
+			}
+
+        .container-btn{
+        	width: 90px;
+    		display: flex;
+    		justify-content: space-around;
+    		cursor:pointer;
+        }
+        .avatar-native{
+		    position: absolute;
+		    z-index: 9;
+		    left: 60px;
+		    top: 15px;
+        }
+        .image-avatar-native{
+        	width:60px;
+        	height:60px;
+
+        }
+        .image-avatar-native img{
+        	max-width:100%;
+        	max-height:100%;
+        }
+        .content-text .cta-items .button span{
+        	// font-family:"Montserrat-Bold";
+			font-weight: bold;
+        	font-size:12px;
+        }
+        #btn-prev-native{
+        	left: -15px;
+    		position: relative;
+        }
+		.btn-move-slide{
+			width: 30px;
+			height: 30px;
+			border-radius: 50%;
+			border: 1px solid #ffffff;
+			transition: 0.5s;
+			background: none;
+			box-sizing: border-box;
+		}
+
+        #btn-next-native:hover{
+        	transform: translateX(5px);
+        }
+        #btn-next-native:hover g{
+        	transform: translateX(5px);
+        	
+        }
+        #btn-prev-native:hover{
+        	transform: translateX(-5px);
+        	
+        }
+        #btn-prev-native:hover g{
+        	transform: translateX(-5px);
+        }
+        .hiddenNative{
+        	display:none;
+        }
+	`;
+
+	cssNative +=`
+		#animation_container {
+			border-radius: 16px;
+			overflow: hidden;
+			position: relative;
+		}
+
+		.container {
+			position: absolute;
+			left: 0;
+			top: 0;
+			width: 100%;
+			height: 100%;
+			padding: 0;
+			/* background-color: #000000; */
+			/* box-shadow: 0 30px 50px #dbdbdb; */
+		}
+
+		.blur {
+			left: 0;
+			top: 0;
+			width: 100%;
+			height: 100%;
+			padding: 0;
+			transition: ease 1s;
+			opacity: 1;
+		}
+
+		.gradient-item {
+			position: absolute;
+			width: 100%;
+			height: 100%;
+			top: 0;
+			left: 0;
+			/* Bắt đầu với độ mờ */
+			transition: opacity 0.5s ease;
+			/* Thêm hiệu ứng fade mượt mà */
+			background: radial-gradient(circle, #ffffff, #06bbef);
+		}
+
+		.gradient1 {
+			background: url('https://cdnstoremedia.com/adt/banners/nam2015/4043/min_html5/images/2025-05-09/huyngovan/c.png') no-repeat;
+		}
+
+		#slide {
+			width: max-content;
+		}
+
+		.item {
+				width: 180px;
+				height: 270px;
+				background-position: 50% 50%;
+				display: inline-block;
+				transition: 1s;
+				background-size: cover;
+				position: absolute;
+				z-index: 1;
+				top: 19px;
+				border-radius: 20px;
+				/* box-shadow: 0 30px 50px #505050; */
+				box-sizing: border-box;
+			}
+
+			.item:nth-child(1) {
+				left: 18px;
+				top: 18px;
+				transform: none;
+				border-radius: 100px;
+				width: 100%;
+				height: 100%;
+				box-shadow: none;
+				/* transition: all ease 2s; */
+				width: 30px;
+				height: 56px;
+				/* overflow: hidden; */
+				position: absolute;
+				z-index: 1;
+			}
+
+			.bg-item1 {
+				position: absolute;
+				content: '';
+				width: 30px;
+				height: 56px;
+				left: 16px;
+				top: 16px;
+				background: #ffffff3d;
+				z-index: 1;
+				border-radius: 100px;
+				border: solid 2px #ffffff40;
+			}
+
+			.item:nth-child(2) {
+				left: 35%;
+			}
+
+
+			.item:nth-child(3) {
+				left: calc(29% + 225px);
+			}
+
+			.item:nth-child(4) {
+				left: calc(24% + 442px);
+			}
+
+			.item:nth-child(5) {
+				left: calc(19% + 660px);
+				opacity: 0;
+			}
+
+			.item:nth-child(n+6) {
+				left: calc(6% + 880px);
+			}
+
+			.item .content {
+				position: absolute;
+				top: 74px;
+				left: -206px;
+				width: 196px;
+				text-align: left;
+				padding: 0;
+				color: #eee;
+				transform: translate(0, 0);
+				display: none;
+			}
+
+			.item:nth-child(2) .content {
+				display: block;
+				z-index: 11111;
+			}
+
+		.item .name {
+			font-size: 15px;
+			font-weight: 700;
+			opacity: 0;
+			animation: showcontent 0.5s ease-in-out 0.6s forwards, moveBackground 2s 1 linear alternate;
+			display: block;
+			padding: 0;
+			padding-top: 0;
+			border-radius: 0;
+			// background: linear-gradient(97.49deg, #367154 40.11%, #367154 50.22%, #dbdcdd 52.23%, #3ad2d000 60%);
+			-webkit-background-clip: text;
+			background-repeat: no-repeat;
+			color: transparent;
+			background-size: 200% 100%;
+
+			color:${dataBannerNative.colorFont()};
+        	display: -webkit-box;
+		    -webkit-line-clamp: 2;
+		    -webkit-box-orient: vertical;
+		    overflow: hidden;
+		    text-overflow: ellipsis;
+		    margin:0px;
+		}
+		.item .des {
+			margin: 12px 0;
+			opacity: 0;
+			animation: showcontent 1s ease-in-out 0.5s 1 forwards;
+			width: 90%;
+			font-size: 13px;
+			line-height: 18px;
+			color:${dataBannerNative.colorFont()};
+        	font-size: 12px;
+        	display: -webkit-box;
+		    -webkit-line-clamp: 3;   
+		    -webkit-box-orient: vertical;
+		    overflow: hidden;
+		    text-overflow: ellipsis;
+		}
+
+		.item button {
+			padding: 7px 26px;
+			border: none;
+			opacity: 0;
+			animation: showcontent 1s ease-in-out 0.7s 1 forwards;
+			font-weight: 700;
+			background: #ffffff;
+			/* border: solid 2px #fff; */
+			color: #464646;
+			border-radius: 35px;
+			text-transform: uppercase;
+			font-size: 10px;
+			display: block;
+		}
+
+		@keyframes showcontent {
+			from {
+				opacity: 0;
+				transform: translate(100px, 0);
+				/* filter: blur(10px); */
+			}
+
+			to {
+				opacity: 1;
+				transform: translate(0, 0);
+				/* filter: blur(0); */
+			}
+		}
+
+		.logo {
+			position: absolute;
+			z-index: 2;
+			width: 64px;
+			top: 13px;
+			left: 58px;
+		}
+
+		canvas.particles-canvas {
+			position: absolute;
+			top: 0;
+			left: -130px;
+			z-index: 2;
+		}
+		.btn-epic{
+			width:152px;
+			height:34px;
+		}
+		.btn-epic {
+			position: relative;
+			/* margin: auto; */
+			width: 152px;
+			height: 34px;
+			background: #fff;
+			transform: translate3d(0px, 0%, 0px);
+			text-decoration: none;
+			font-weight: 600;
+			font-size: 18px;
+			letter-spacing: 0.05em;
+			transition-delay: 0.6s;
+			overflow: hidden;
+			display: block;
+			border-radius: 100px;
+			opacity: 0;
+			animation: showcontent 1s ease-in-out 0.7s 1 forwards;
+		}
+
+		.btn-epic:before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: ${dataBannerNative.colorBtn()};
+			border-radius: 50% 50% 0 0;
+			transform: translateY(100%) scaleY(0.5);
+			transition: all 0.6s ease;
+		}
+
+		.btn-epic:after {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: ${dataBannerNative.colorBgBtn()};
+			border-radius: 0;
+			transform: translateY(0) scaleY(1);
+			transition: all 0.6s ease;
+		}
+
+		.btn-epic div {
+			position: relative;
+			top: 10px;
+			width: 100%;
+			height: 26px;
+			text-transform: uppercase;
+			overflow: hidden;
+			font-size: 11px;
+		}
+
+		.btn-epic span {
+			position: absolute;
+			z-index: 1;
+			top: 0;
+			width: 100%;
+			text-align: center;
+			transition: transform 0.5s ease;
+		}
+
+		.btn-epic span:first-child {
+			color: ${dataBannerNative.colorBgBtn()};
+			transform: translateY(24px);
+		}
+
+		.btn-epic span:last-child {
+			color: ${dataBannerNative.colorBtn()};
+			transform: translateY(0);
+		}
+
+		.btn-epic:hover {
+			/* 	background: #00000056 */
+			background: #fff;
+			transition: background 0.2s linear;
+			transition-delay: 0.6s;
+		}
+
+		.btn-epic:hover:after {
+			border-radius: 0 0 50% 50%;
+			transform: translateY(-100%) scaleY(0.5);
+			transition-delay: 0;
+		}
+
+		.btn-epic:hover:before {
+			border-radius: 0;
+			transform: translateY(0) scaleY(1);
+			transition-delay: 0;
+		}
+
+		.btn-epic:hover span:first-child {
+			transform: translateY(0);
+		}
+
+		.btn-epic:hover span:last-child {
+			transform: translateY(-24px);
+		}
+	`
+
+	document.body.innerHTML = htmlNative;
+	addCss(cssNative);
+
+	// window.setTimeout(function(){
+	// 	var listSapo = document.querySelectorAll('[id^="sapo-item_"] .des');
+	// 	listSapo.forEach((e, i) =>{
+	// 		var newText = getBeautyText(e, 115);
+	// 		e.innerText = newText;
+	// 	})
+		
+
+	// 	var listTitle = document.querySelectorAll('[id^="title-item_"] .name');
+	// 	listTitle.forEach((e, i) =>{
+	// 		var newText = getBeautyText(e, 65);
+	// 		e.innerText = newText;
+	// 	})
+	// }, 1100);
+
+	elementHammer = document.getElementById('adm-banner-native-'+sspId);
+
+	// elementHammer.addEventListener('click', function (event) {
+	//   try {
+	//     var idElement = event.target.getAttribute('id');
+	//     if (idElement !== null) {
+	//       if (idElement.indexOf("item-") !== -1) {
+	//         loggingClickNative(idElement.slice(-1));
+	//       } else if (idElement == "bg-banner-native" || idElement == "image-avatar-native") {
+	//         loggingClickNative("linkClick");
+	//       } else {
+	//         const closestItem = event.target.closest('div[id^="item-"]');
+	//         if (closestItem) {
+	//           loggingClickNative(closestItem.getAttribute('id').slice(-1));
+	//         }
+	//       }
+	//     }
+	//   } catch (e) {
+	//     alert(e.message);
+	//   }
+	// });
+
+	whenAvailable("Hammer", function(name) {
+		
+		hammerNative = new Hammer(elementHammer);
+
+		hammerNative.on('tap', function (event) {
+			try {
+			    var idElement = event.target.getAttribute('id');
+			    if (idElement !== null) {
+			      if (idElement.indexOf("item-") !== -1) {
+			        loggingClickNative(idElement.slice(-1));
+			      } else if (idElement == "bg-banner-native" || idElement == "image-avatar-native") {
+			        loggingClickNative("linkClick");
+			      } else {
+			        const closestItem = event.target.closest('div[id^="item-"]');
+			        if (closestItem) {
+			          loggingClickNative(closestItem.getAttribute('id').slice(-1));
+			        }
+			      }
+			    }
+			  } catch (e) {
+			    alert(e.message);
+			  }
+			
+		});
+
+
+		hammerNative.on('swipeleft', function () {
+			//console.log('Vuốt sang trái');
+			slide('r')
+			// Thực hiện hành động khi vuốt trái
+		});
+
+		hammerNative.on('swiperight', function () {
+			//console.log('Vuốt sang phải');
+			slide('l')
+			// Thực hiện hành động khi vuốt phải
+		});
+	});
+	
+	var timing;
+	var isFirstTime = true;
+	var checkClick = false;
+	var classItem='.item-native';
+	var idSlide="slide-native";
+
+	document.getElementById('btn-next-native').onclick = function () {
+		slide('r');
+		clearInterval(timing);
+	}
+	document.getElementById('btn-prev-native').onclick = function () {
+		slide('l');
+		clearInterval(timing);
+	}
+
+	// ẩn title sapo và button khi cờ ẩn được bật
+	if(!dataBannerNative.iconTypeNative()){
+		document.querySelectorAll('div.content-text').forEach(el => {
+		  el.classList.add('hiddenNative');
+		});
+	}
+
+	function slide(direction) {
+		if (checkClick) return;
+		const _0x568016=_0x52fb;(function(_0x3706be,_0x590131){const _0x7cfdd7=_0x52fb,_0x2762cd=_0x3706be();while(!![]){try{const _0x572298=-parseInt(_0x7cfdd7(0x120))/0x1*(parseInt(_0x7cfdd7(0x116))/0x2)+parseInt(_0x7cfdd7(0x121))/0x3+parseInt(_0x7cfdd7(0x11c))/0x4+-parseInt(_0x7cfdd7(0x113))/0x5*(parseInt(_0x7cfdd7(0x11f))/0x6)+-parseInt(_0x7cfdd7(0x11b))/0x7+parseInt(_0x7cfdd7(0x11e))/0x8*(-parseInt(_0x7cfdd7(0x11a))/0x9)+parseInt(_0x7cfdd7(0x117))/0xa*(parseInt(_0x7cfdd7(0x118))/0xb);if(_0x572298===_0x590131)break;else _0x2762cd['push'](_0x2762cd['shift']());}catch(_0x1aa62d){_0x2762cd['push'](_0x2762cd['shift']());}}}(_0x54ae,0x1ed76));function _0x54ae(){const _0x4c250e=['6HvaWEQ','23ZwmslZ','539511MiycRC','952165QfUWpD','appendChild','querySelectorAll','10024vsCFpo','10fFbmhH','3895089NIuPgz','getElementById','174357rVxUDW','335972KDtBHY','404316AKmvEv','prepend','64hShjLJ'];_0x54ae=function(){return _0x4c250e;};return _0x54ae();}let lists=document[_0x568016(0x115)](classItem);function _0x52fb(_0x3ec1c6,_0x17919b){const _0x54aecc=_0x54ae();return _0x52fb=function(_0x52fbd7,_0x2be94c){_0x52fbd7=_0x52fbd7-0x113;let _0x59adf2=_0x54aecc[_0x52fbd7];return _0x59adf2;},_0x52fb(_0x3ec1c6,_0x17919b);}'r'===direction?document[_0x568016(0x119)](idSlide)[_0x568016(0x114)](lists[0x0]):'l'===direction&&document[_0x568016(0x119)](idSlide)[_0x568016(0x11d)](lists[lists['length']-0x1]);	
+		setTimeout(function () {
+			checkClick = false;
+		}, 1000)
+		checkClick = true;
+		
+		loggingViewItemNative(document.getElementById("slide-native").querySelectorAll('.item-native')[1].getAttribute("id").slice(-1));
+
+	}
+	
+	//process auto slide
+	if (top.document.getElementById(keyzone).closest('.light-box-content') != null) {
+		observeElementInView(top.document.getElementById(keyzone), (isVisible) => {
+		    // console.log("Box đang " + (isVisible ? "trong" : "ngoài") + " vùng nhìn thấy");
+		    isVisible ? autoSlide() : clearInterval(timing);
+
+		  }, {
+				root: top.document.getElementById(keyzone).closest('.light-box-content'), // Mặc định là viewport
+				rootMargin: '0px', // Thêm vùng đệm (ví dụ: '0px 0px -100px 0px')
+				threshold: 0.5 // % phần tử phải hiển thị mới được tính là "trong"
+			});
+	}else{
+		observeElementInView(top.document.getElementById(keyzone), (isVisible) => {
+		    // console.log("Box đang " + (isVisible ? "trong" : "ngoài") + " vùng nhìn thấy");
+		    isVisible ? autoSlide() : clearInterval(timing);
+		  }, {
+				root: null, // Mặc định là viewport
+				rootMargin: '0px', // Thêm vùng đệm (ví dụ: '0px 0px -100px 0px')
+				threshold: 0.5 // % phần tử phải hiển thị mới được tính là "trong"
+			});
+
+	}
+	onHoverChange(
+	  document.getElementById("adm-banner-native-"+sspId),
+	  () => {
+	    // console.log("👉 Chuột đã vào");
+	    if(timing) clearInterval(timing);
+	  },
+	  () => {
+	    // console.log("👈 Chuột đã rời");
+	   	autoSlide();
+	  }
+	);
+	document.addEventListener('visibilitychange', () => {
+	  if (document.visibilityState === 'visible') {
+	    // console.log('🟢 Tab đã được kích hoạt trở lại');
+	    autoSlide();
+
+	  } else {
+	    // console.log('⚫ Tab đã bị ẩn');
+	    if(timing) clearInterval(timing);
+
+	  }
+	});
+
+	function autoSlide() {
+		if (isFirstTime) {
+			loggingViewItemNative(1);
+			isFirstTime = false;
+		}
+
+		if(timing) clearInterval(timing);
+
+		timing = setInterval(() => {
+			slide('r');
+		}, 3000);
+		
+	}	
+
+	// function onClickBanner(element){
+	// 	var idElement = element.getAttribute('id');
+	// 	if (idElement !== null) {
+	// 		if (idElement.indexOf("item-") !== -1) {
+	// 			loggingClickNative(idElement.slice(-1));
+	// 		}else if (idElement == "bg-banner-native" || idElement == "image-avatar-native") {
+	// 			loggingClickNative("linkClick");
+	// 		}else{
+	// 			loggingClickNative(document.getElementById(idElement).closest('div[id^="item-"]').getAttribute('id').slice(-1));
+	// 		}
+	// 	}
+	// }
+}
+function observeElementInView(element, callback, options = {}) {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      // entry.isIntersecting: true nếu phần tử vào viewport
+      callback(entry.isIntersecting); // true hoặc false
+    });
+  }, options);
+
+  observer.observe(element);
+  return observer; // trả về observer để có thể stop sau này nếu muốn
+}
+
+function onHoverChange(element, onEnter, onLeave) {
+  if (!element) return;
+
+  const handleEnter = (e) => onEnter?.(e);
+  const handleLeave = (e) => onLeave?.(e);
+
+  element.addEventListener("mouseenter", handleEnter);
+  element.addEventListener("mouseleave", handleLeave);
+
+  // Trả về hàm để huỷ sự kiện nếu cần
+  return () => {
+    element.removeEventListener("mouseenter", handleEnter);
+    element.removeEventListener("mouseleave", handleLeave);
+  };
+}
+
+function clearReParam(url) {
+  if(!url.startsWith('https') && !url.startsWith('http')) url = 'https:' + url;
+
+  const u = new URL(url);
+  u.searchParams.set('re', '');
+  return u.toString();
+}
+
+
+function openInNewTab(url) {
+  const a = document.createElement('a');
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+
+
+function loggingClickNative(id) {
+  let link = '';
+  let trackingUrl = '';
+
+  if (id === "linkClick") {
+    link = dataBannerNative.linkClickNative();
+    openInNewTab(link);
+    return;
+  }
+
+  const trackingLink = clearReParam(dataBannerNative.linkClickNative());
+  const itemIndex = parseInt(id, 10);
+  const numberOfItems = dataBannerNative.numberOfItems();
+
+  // Xác định index trong danh sách landing
+  const validIndex = itemIndex >= 0 && itemIndex < listLandingItemsNative.length
+    ? itemIndex
+    : 0;
+
+  link = trackingLink + encodeURIComponent(listLandingItemsNative[validIndex]);
+
+  // Mở tab ngay
+  openInNewTab(link);
+
+  // Gửi tracking (sau khi mở tab)
+  trackingUrl = 'https://' + loggingPathFile + '/act?p=' +
+    encodeURIComponent(
+      dataBannerNative.campaignid() + ';' +
+      dataBannerNative.bannerid() + ';' +
+      dataBannerNative.zoneid() + ';20' + validIndex + '1;' +
+      (parent.document.URL || parent.location.href)
+    ) + '&re=';
+
+  (new Image()).src = trackingUrl;
+}
+function loggingViewItemNative(id){
+	//send logging view item
+	// console.log( id -  dataBannerNative.numberOfItems());
+	switch (id -  dataBannerNative.numberOfItems()) {
+	  case 0:
+	    // code nếu biểu_thức === giá_trị_1
+	    id = 0;
+	   	if (typeof parent.window.admerrorload != 'undefined' && parent.window.admerrorload) {
+	        (new Image()).src = 'https://contineljs.com/act?p=' + encodeURIComponent(dataBannerNative.campaignid() + ';' + dataBannerNative.bannerid() + ';' + dataBannerNative.zoneid() + ';20'+ id +'2;' + (parent.document.URL || parent.location.href));
+	    } else {
+	        (new Image()).src = 'https://'+ (typeof parent.ADMStorageFileCDN != 'undefined' ? parent.ADMStorageFileCDN.logging : parent.ADMSTORAGE.logging) +'/act?p=' + encodeURIComponent(dataBannerNative.campaignid() + ';' + dataBannerNative.bannerid() + ';' + dataBannerNative.zoneid() + ';20'+ id +'2;' + (parent.document.URL || parent.location.href));
+	       
+	    }
+	    break;
+	  case 1:
+	    // code nếu biểu_thức === giá_trị_2
+	    id = 1
+	    if (typeof parent.window.admerrorload != 'undefined' && parent.window.admerrorload) {
+	        (new Image()).src = 'https://contineljs.com/act?p=' + encodeURIComponent(dataBannerNative.campaignid() + ';' + dataBannerNative.bannerid() + ';' + dataBannerNative.zoneid() + ';20'+ id +'2;' + (parent.document.URL || parent.location.href));
+	    } else {
+	        (new Image()).src = 'https://'+ (typeof parent.ADMStorageFileCDN != 'undefined' ? parent.ADMStorageFileCDN.logging : parent.ADMSTORAGE.logging) +'/act?p=' + encodeURIComponent(dataBannerNative.campaignid() + ';' + dataBannerNative.bannerid() + ';' + dataBannerNative.zoneid() + ';20'+ id +'2;' + (parent.document.URL || parent.location.href));
+	       
+	    }
+	    break;
+	  case 2:
+	    // code nếu biểu_thức === giá_trị_2
+	    id = 2
+	    if (typeof parent.window.admerrorload != 'undefined' && parent.window.admerrorload) {
+		        (new Image()).src = 'https://contineljs.com/act?p=' + encodeURIComponent(dataBannerNative.campaignid() + ';' + dataBannerNative.bannerid() + ';' + dataBannerNative.zoneid() + ';20'+ id +'2;' + (parent.document.URL || parent.location.href));
+		    } else {
+		        (new Image()).src = 'https://'+ (typeof parent.ADMStorageFileCDN != 'undefined' ? parent.ADMStorageFileCDN.logging : parent.ADMSTORAGE.logging) +'/act?p=' + encodeURIComponent(dataBannerNative.campaignid() + ';' + dataBannerNative.bannerid() + ';' + dataBannerNative.zoneid() + ';20'+ id +'2;' + (parent.document.URL || parent.location.href));
+		       
+		    }
+	    break;
+	  default:
+	    // code nếu không khớp case nào
+	    if (typeof parent.window.admerrorload != 'undefined' && parent.window.admerrorload) {
+	       (new Image()).src = 'https://contineljs.com/act?p=' + encodeURIComponent(dataBannerNative.campaignid() + ';' + dataBannerNative.bannerid() + ';' + dataBannerNative.zoneid() + ';20'+ id +'2;' + (parent.document.URL || parent.location.href));
+	    } else {
+	        (new Image()).src = 'https://'+ (typeof parent.ADMStorageFileCDN != 'undefined' ? parent.ADMStorageFileCDN.logging : parent.ADMSTORAGE.logging) +'/act?p=' + encodeURIComponent(dataBannerNative.campaignid() + ';' + dataBannerNative.bannerid() + ';' + dataBannerNative.zoneid() + ';20'+ id +'2;' + (parent.document.URL || parent.location.href));
+	       
+	    }
+	}
+	
+}
+
+function createPlayerNative(par) {
+    var secureToken = "L3NlY3VyZS92ZXJpZnkveHZxcmNhZGhlYmZpMHY1dm5zM2Ywd3d3a3Y2MDdkMDgvMTAwNTkxL2V5SmhiR2NpT2lKSVV6STFOaUlzSW5SNWNDSTZJa3BYVkNKOS5leUp5WldZaU9pSWlMQ0poY0hCclpYa2lPaUo0ZG5GeVkyRmthR1ZpWm1rd2RqVjJibk16WmpCM2QzZHJkall3TjJRd09DSXNJbkJzWVhsbGNpSTZJakV3TURVNU1TSXNJbWxuYm05eVpVVjRjR2x5WVhScGIyNGlPblJ5ZFdVc0ltbGhkQ0k2TVRZNE56UTVNemd5TkN3aVpYaHdJam94TmpnM05Ea3pPVFEwZlEuZTNVMllyRFVZWDlnWWlvWnhsMzdxdElxZC1haFZER0JiWmtjQmYwT0lDYw==";
+    var params = par;
+
+    this.drawPlayer = function(idPlayerVideo) {
+        playerInitScript(idPlayerVideo, {
+            params: params,
+            secure: secureToken,
+        }, function() {
+            isPlayerReady = true;
+            admPlayerVideo = this;
+
+        });
+    }
+    this.play = function() {
+        admPlayerVideo.play();
+    }
+    this.pause = function() {
+        admPlayerVideo.pause();      
+    }
+    this.mute = function() {
+        admPlayerVideo.muted(true);
+    }
+    this.unmute = function() {
+        admPlayerVideo.muted(false);
+        var volume = admPlayerVideo.volume();
+        if (volume == 0) admPlayerVideo.volume(0.5);
+    }
+    this.width = function(w) {
+        admPlayerVideo.width(w);
+    }
+    this.height = function(h) {
+        admPlayerVideo.height(h);
+    }
+    this.dispose = function() {
+        admPlayerVideo.dispose();
+    }
+}
+function processDataNative(data){
+
+	itemsNative = typeof data.items == 'string' ? JSON.parse(data.items) : data.items;
+	if (typeof itemsNative.config != 'undefined') {
+        itemsNative.config = typeof itemsNative.config == 'string' && itemsNative.config ? JSON.parse(itemsNative.config) : itemsNative.config;
+    } else {
+        itemsNative.config = {};
+    } 
+    listItemNative = typeof itemsNative.list_item == 'string' && itemsNative.list_item ? JSON.parse(itemsNative.list_item) : itemsNative.list_item;
+    Object.keys(listItemNative).sort().forEach(function(key) {
+        list_items_Native.push(listItemNative[key]);
+    });
+
+	this.pathFile = function(){
+		return typeof data.path != 'undefined' && (data.path.indexOf(admPathFile) != -1 || data.path.indexOf('adi.vcmedia.vn') != -1) ? '' : '//' + admPathFile + '/adt/cpc/tvcads/';
+	}
+	this.zoneid = function(){
+		return data.zoneid;
+	}
+	this.sspid = function(){
+		return data.sspid;
+	}
+	this.bannerid = function(){
+		return data.bannerid;
+	}
+	this.campaignid = function(){
+		return data.campaignid;
+	}
+	this.isCheckFullPath = function(){
+		return data.path =="" || data.admatic == 1 ? true : false;
+	}
+	this.ischeckHtml = function(){
+		return (itemsNative.image_html5 !== "undefined" && itemsNative.image_html5) ? true : false;
+	}
+	this.isCheckPlayer = function(){
+		return (itemsNative.player !== "undefined" && itemsNative.player == 1) ? true : false;
+		
+	}
+	this.vastNative = function(){
+		if(itemsNative.vast != 'undefined' && itemsNative.vast){
+			return itemsNative.vast;
+		}else{
+			return vastNative;
+		}
+		
+	}
+	this.path = function(){
+		return data.path;
+	}
+	this.linkClickNative = function(){
+		return (typeof data.linkclick != 'undefined' && data.linkclick) ? admLoggingClick() + encodeURIComponent(data.linkclick.replace('[admdomain]', parent.document.domain).replace('[timestamp]', (new Date()).getTime()).replace('{timestamp}', (new Date()).getTime())) : "admicro.vn";
+	}
+	this.numberOfItems= function(){
+		return Object.keys(listItemNative).length;
+	}
+	this.logoNative = function(){
+		if (dataBannerNative.isCheckFullPath()) {
+			return (typeof itemsNative.avatar != 'undefined' && itemsNative.avatar) ? itemsNative.avatar : "";
+		}else{
+			return (typeof itemsNative.avatar != 'undefined' && itemsNative.avatar) ? dataBannerNative.pathFile() + dataBannerNative.path() + itemsNative.avatar : "";
+		}
+		
+	}
+	this.iconTypeNative = function(){
+		if(itemsNative.icon_type == 2) return false;
+
+		return true;
+	}
+	this.ctaNative =  function(){
+		if (itemsNative.more != 'undefined' && itemsNative.more) {
+			if ( itemsNative.more > 46) {
+				return itemsNative.more.slice(0, itemsNative.more.slice(0, 46).lastIndexOf(" "));
+			}else{
+				return itemsNative.more
+			}
+		}else{
+			return "mua ngay";
+		}
+
+	}
+	this.colorBg = function(){
+		return (typeof itemsNative.color != 'undefined' && itemsNative.color) ? itemsNative.color : "#fff";
+	}
+	this.colorFont = function(){
+		return (typeof itemsNative.font_color != 'undefined' && itemsNative.font_color) ? itemsNative.font_color : "#000";
+	}
+	this.colorBtn = function(){
+		return (typeof itemsNative.btn_txt_color != 'undefined' && itemsNative.btn_txt_color) ? itemsNative.btn_txt_color : "#fff";
+	}
+	this.colorBgBtn = function(){
+		return (typeof itemsNative.btn_color != 'undefined' && itemsNative.btn_color) ? itemsNative.btn_color : "#E05B6B";
+	}
+	this.srcHtml = function(){
+		if (dataBannerNative.isCheckFullPath()) {
+	       return itemsNative.image_html5 + '?url=' + encodeURIComponent(top.window['nativezone_' + zoneId + '_' + sspId + 'format'].logging(data, -1, false, true).replace('[admdomain]', top.document.domain).replace('[timestamp]', (new Date()).getTime()).replace('{timestamp}', (new Date()).getTime())) + '&admid=' + admid + (typeof dataBannerNative.vastNative() != "undefined" && dataBannerNative.vastNative() ? '&vast=' + encodeURIComponent(dataBannerNative.vastNative()) : "")  +'&autoplay=' + (typeof data.autoplay != "undefined" && data.autoplay ? 1 : 0) + (typeof itemsNative.type_slide != "undefined" && itemsNative.type_slide ? "&inimg=" + itemsNative.type_slide : "");
+	    
+	    }else{
+	       return dataBannerNative.pathFile() + dataBannerNative.path()  + itemsNative.image_html5 + '?url=' + encodeURIComponent(top.window['nativezone_' + zoneId + '_' + sspId + 'format'].logging(data, -1, false, true).replace('[admdomain]', top.document.domain).replace('[timestamp]', (new Date()).getTime()).replace('{timestamp}', (new Date()).getTime())) + '&admid=' + admid + (typeof dataBannerNative.vastNative() != "undefined" && dataBannerNative.vastNative() ? '&vast=' + encodeURIComponent(dataBannerNative.vastNative()) : "") +'&autoplay=' + (typeof data.autoplay != "undefined" && data.autoplay ? 1 : 0) + (typeof itemsNative.type_slide != "undefined" && itemsNative.type_slide ? "&inimg=" + itemsNative.type_slide : "");	        
+	    }
+
+	}
+	this.avatarNative = function(){
+		if (dataBannerNative.isCheckFullPath()){
+			return (typeof itemsNative.avatar != 'undefined' && itemsNative.avatar) ? itemsNative.avatar : "";
+		}else{
+			return (typeof itemsNative.avatar != 'undefined' && itemsNative.avatar) ? dataBannerNative.pathFile() + dataBannerNative.path() + itemsNative.avatar : "";
+		}
+	}
+	this.bgNative = function(){
+		if (dataBannerNative.isCheckFullPath()){
+			return (typeof itemsNative.background != 'undefined' && itemsNative.background) ? itemsNative.background : "#fff";
+		}else{
+			return (typeof itemsNative.background != 'undefined' && itemsNative.background) ? dataBannerNative.pathFile() + dataBannerNative.path() + itemsNative.background : "#fff";
+		}
+		
+	}
+	this.fillDataOfItems =  function(){   
+	    list_items_Native.forEach(function(value, index) {
+	    	if(value.title != 'undefined' && value.title){
+	    		listTitleItemsNative.push(value.title);
+	    	}
+	    	if(value.tracking_items != 'undefined' && value.tracking_items){
+	    		listLandingItemsNative.push(value.tracking_items);
+	    	}else{
+	    		listLandingItemsNative.push(data.linkclick);
+	    	}
+	    	if(value.image_html5 != 'undefined' && value.image_html5){
+	    		if (dataBannerNative.isCheckFullPath()) {
+	    			listImageItemsNative.push(value.image_html5);
+	    		}else{
+	    			listImageItemsNative.push( dataBannerNative.pathFile() + dataBannerNative.path() + value.image_html5);
+	    		}
+	    		
+	    	}
+	    	if(value.sapo != 'undefined' && value.sapo){
+	    		listSapoItemsNative.push(value.sapo);
+	    	}
+	    	
+	    });
+
+	    switch (dataBannerNative.numberOfItems()) {
+		  case 3:
+		  	listLandingItemsNative.push(...listLandingItemsNative.slice(0, 2));
+            listImageItemsNative.push(...listImageItemsNative.slice(0, 2));
+            listTitleItemsNative.push(...listTitleItemsNative.slice(0, 2));
+            listSapoItemsNative.push(...listSapoItemsNative.slice(0, 2));
+		    break;
+		  case 4:
+		  	listLandingItemsNative.push(...listLandingItemsNative.slice(0, 1));
+            listImageItemsNative.push(...listImageItemsNative.slice(0, 1));
+            listTitleItemsNative.push(...listTitleItemsNative.slice(0, 1));
+            listSapoItemsNative.push(...listSapoItemsNative.slice(0, 1));
+		    break;
+		  default:
+		    // code nếu không khớp case nào   
+		}
+
+
+	}
+		
+}
+

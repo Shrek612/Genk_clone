@@ -1,0 +1,608 @@
+
+<!-- saved from url=(0016)https://genk.vn/ -->
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><link href="./css2" rel="stylesheet"><style>body{margin:0}</style><script type="text/javascript" src="./adm_native_format194_pos4.js.tải xuống"></script><script src="./hammer_min.js.tải xuống"></script><style type="text/css">
+		body{
+			font-family: "Montserrat", sans-serif !important;
+		}
+        	#adm-banner-native-2013173{
+        	cursor:pointer;
+        	width:636px;
+        	height:300px;
+        	border-radius:20px;
+        	overflow:hidden;
+        	position:relative;
+        	transform: scale(0.8883647798742138);
+        	transform-origin: top left;
+        }
+        .content-image, .container-iframe-native{
+        	display:none;
+        }
+        .bg-banner-native{
+        	position:absolute;
+        	width:640px;
+        	height:300px;
+        	background-position: left bottom;
+        	border-radius:20px;
+        }
+		
+		.buttons {
+				position: absolute;
+				bottom: 17px;
+				z-index: 222222;
+				text-align: right;
+				right: 5px;
+			}
+
+			.buttons button {
+				width: 30px;
+				height: 30px;
+				border-radius: 50%;
+				border: 1px solid #ffffff;
+				transition: 0.5s;
+				background: none;
+				box-sizing: border-box;
+				cursor: pointer;
+			}
+
+			.buttons button:hover {
+				transform: translateX(-5px);
+				padding-right: 20px;
+				padding-left: 0;
+			}
+
+			.buttons svg {
+				width: 16px;
+			}
+
+			.buttons svg path {
+				fill: #fff;
+			}
+
+			button#btn-prev-native {
+				left: -15px;
+				position: relative;
+			}
+
+			button#btn-prev-native svg {
+				transform: rotate(180deg);
+			}
+
+			#btn-next-native:hover {
+				transform: translateX(5px);
+				padding-left: 10px;
+				padding-right: 0;
+			}
+
+			.buttons button i {
+				font-size: 17px;
+				color: #fff;
+			}
+
+			.buttons button:hover {
+				background-color: #00000056
+			}
+
+        .container-btn{
+        	width: 90px;
+    		display: flex;
+    		justify-content: space-around;
+    		cursor:pointer;
+        }
+        .avatar-native{
+		    position: absolute;
+		    z-index: 9;
+		    left: 60px;
+		    top: 15px;
+        }
+        .image-avatar-native{
+        	width:60px;
+        	height:60px;
+
+        }
+        .image-avatar-native img{
+        	max-width:100%;
+        	max-height:100%;
+        }
+        .content-text .cta-items .button span{
+        	// font-family:"Montserrat-Bold";
+			font-weight: bold;
+        	font-size:12px;
+        }
+        #btn-prev-native{
+        	left: -15px;
+    		position: relative;
+        }
+		.btn-move-slide{
+			width: 30px;
+			height: 30px;
+			border-radius: 50%;
+			border: 1px solid #ffffff;
+			transition: 0.5s;
+			background: none;
+			box-sizing: border-box;
+		}
+
+        #btn-next-native:hover{
+        	transform: translateX(5px);
+        }
+        #btn-next-native:hover g{
+        	transform: translateX(5px);
+        	
+        }
+        #btn-prev-native:hover{
+        	transform: translateX(-5px);
+        	
+        }
+        #btn-prev-native:hover g{
+        	transform: translateX(-5px);
+        }
+        .hiddenNative{
+        	display:none;
+        }
+	
+		#animation_container {
+			border-radius: 16px;
+			overflow: hidden;
+			position: relative;
+		}
+
+		.container {
+			position: absolute;
+			left: 0;
+			top: 0;
+			width: 100%;
+			height: 100%;
+			padding: 0;
+			/* background-color: #000000; */
+			/* box-shadow: 0 30px 50px #dbdbdb; */
+		}
+
+		.blur {
+			left: 0;
+			top: 0;
+			width: 100%;
+			height: 100%;
+			padding: 0;
+			transition: ease 1s;
+			opacity: 1;
+		}
+
+		.gradient-item {
+			position: absolute;
+			width: 100%;
+			height: 100%;
+			top: 0;
+			left: 0;
+			/* Bắt đầu với độ mờ */
+			transition: opacity 0.5s ease;
+			/* Thêm hiệu ứng fade mượt mà */
+			background: radial-gradient(circle, #ffffff, #06bbef);
+		}
+
+		.gradient1 {
+			background: url('https://cdnstoremedia.com/adt/banners/nam2015/4043/min_html5/images/2025-05-09/huyngovan/c.png') no-repeat;
+		}
+
+		#slide {
+			width: max-content;
+		}
+
+		.item {
+				width: 180px;
+				height: 270px;
+				background-position: 50% 50%;
+				display: inline-block;
+				transition: 1s;
+				background-size: cover;
+				position: absolute;
+				z-index: 1;
+				top: 19px;
+				border-radius: 20px;
+				/* box-shadow: 0 30px 50px #505050; */
+				box-sizing: border-box;
+			}
+
+			.item:nth-child(1) {
+				left: 18px;
+				top: 18px;
+				transform: none;
+				border-radius: 100px;
+				width: 100%;
+				height: 100%;
+				box-shadow: none;
+				/* transition: all ease 2s; */
+				width: 30px;
+				height: 56px;
+				/* overflow: hidden; */
+				position: absolute;
+				z-index: 1;
+			}
+
+			.bg-item1 {
+				position: absolute;
+				content: '';
+				width: 30px;
+				height: 56px;
+				left: 16px;
+				top: 16px;
+				background: #ffffff3d;
+				z-index: 1;
+				border-radius: 100px;
+				border: solid 2px #ffffff40;
+			}
+
+			.item:nth-child(2) {
+				left: 35%;
+			}
+
+
+			.item:nth-child(3) {
+				left: calc(29% + 225px);
+			}
+
+			.item:nth-child(4) {
+				left: calc(24% + 442px);
+			}
+
+			.item:nth-child(5) {
+				left: calc(19% + 660px);
+				opacity: 0;
+			}
+
+			.item:nth-child(n+6) {
+				left: calc(6% + 880px);
+			}
+
+			.item .content {
+				position: absolute;
+				top: 74px;
+				left: -206px;
+				width: 196px;
+				text-align: left;
+				padding: 0;
+				color: #eee;
+				transform: translate(0, 0);
+				display: none;
+			}
+
+			.item:nth-child(2) .content {
+				display: block;
+				z-index: 11111;
+			}
+
+		.item .name {
+			font-size: 15px;
+			font-weight: 700;
+			opacity: 0;
+			animation: showcontent 0.5s ease-in-out 0.6s forwards, moveBackground 2s 1 linear alternate;
+			display: block;
+			padding: 0;
+			padding-top: 0;
+			border-radius: 0;
+			// background: linear-gradient(97.49deg, #367154 40.11%, #367154 50.22%, #dbdcdd 52.23%, #3ad2d000 60%);
+			-webkit-background-clip: text;
+			background-repeat: no-repeat;
+			color: transparent;
+			background-size: 200% 100%;
+
+			color:#fcf9f9;
+        	display: -webkit-box;
+		    -webkit-line-clamp: 2;
+		    -webkit-box-orient: vertical;
+		    overflow: hidden;
+		    text-overflow: ellipsis;
+		    margin:0px;
+		}
+		.item .des {
+			margin: 12px 0;
+			opacity: 0;
+			animation: showcontent 1s ease-in-out 0.5s 1 forwards;
+			width: 90%;
+			font-size: 13px;
+			line-height: 18px;
+			color:#fcf9f9;
+        	font-size: 12px;
+        	display: -webkit-box;
+		    -webkit-line-clamp: 3;   
+		    -webkit-box-orient: vertical;
+		    overflow: hidden;
+		    text-overflow: ellipsis;
+		}
+
+		.item button {
+			padding: 7px 26px;
+			border: none;
+			opacity: 0;
+			animation: showcontent 1s ease-in-out 0.7s 1 forwards;
+			font-weight: 700;
+			background: #ffffff;
+			/* border: solid 2px #fff; */
+			color: #464646;
+			border-radius: 35px;
+			text-transform: uppercase;
+			font-size: 10px;
+			display: block;
+		}
+
+		@keyframes showcontent {
+			from {
+				opacity: 0;
+				transform: translate(100px, 0);
+				/* filter: blur(10px); */
+			}
+
+			to {
+				opacity: 1;
+				transform: translate(0, 0);
+				/* filter: blur(0); */
+			}
+		}
+
+		.logo {
+			position: absolute;
+			z-index: 2;
+			width: 64px;
+			top: 13px;
+			left: 58px;
+		}
+
+		canvas.particles-canvas {
+			position: absolute;
+			top: 0;
+			left: -130px;
+			z-index: 2;
+		}
+		.btn-epic{
+			width:152px;
+			height:34px;
+		}
+		.btn-epic {
+			position: relative;
+			/* margin: auto; */
+			width: 152px;
+			height: 34px;
+			background: #fff;
+			transform: translate3d(0px, 0%, 0px);
+			text-decoration: none;
+			font-weight: 600;
+			font-size: 18px;
+			letter-spacing: 0.05em;
+			transition-delay: 0.6s;
+			overflow: hidden;
+			display: block;
+			border-radius: 100px;
+			opacity: 0;
+			animation: showcontent 1s ease-in-out 0.7s 1 forwards;
+		}
+
+		.btn-epic:before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: #fff;
+			border-radius: 50% 50% 0 0;
+			transform: translateY(100%) scaleY(0.5);
+			transition: all 0.6s ease;
+		}
+
+		.btn-epic:after {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: #0dbde0;
+			border-radius: 0;
+			transform: translateY(0) scaleY(1);
+			transition: all 0.6s ease;
+		}
+
+		.btn-epic div {
+			position: relative;
+			top: 10px;
+			width: 100%;
+			height: 26px;
+			text-transform: uppercase;
+			overflow: hidden;
+			font-size: 11px;
+		}
+
+		.btn-epic span {
+			position: absolute;
+			z-index: 1;
+			top: 0;
+			width: 100%;
+			text-align: center;
+			transition: transform 0.5s ease;
+		}
+
+		.btn-epic span:first-child {
+			color: #0dbde0;
+			transform: translateY(24px);
+		}
+
+		.btn-epic span:last-child {
+			color: #fff;
+			transform: translateY(0);
+		}
+
+		.btn-epic:hover {
+			/* 	background: #00000056 */
+			background: #fff;
+			transition: background 0.2s linear;
+			transition-delay: 0.6s;
+		}
+
+		.btn-epic:hover:after {
+			border-radius: 0 0 50% 50%;
+			transform: translateY(-100%) scaleY(0.5);
+			transition-delay: 0;
+		}
+
+		.btn-epic:hover:before {
+			border-radius: 0;
+			transform: translateY(0) scaleY(1);
+			transition-delay: 0;
+		}
+
+		.btn-epic:hover span:first-child {
+			transform: translateY(0);
+		}
+
+		.btn-epic:hover span:last-child {
+			transform: translateY(-24px);
+		}
+	</style></head><body>
+		<div id="adm-banner-native-2013173" style="touch-action: pan-y; user-select: none; -webkit-user-drag: none; -webkit-tap-highlight-color: rgba(0, 0, 0, 0);">
+			<div class"content-native"="">
+				<div class="top-native left-native">
+					<div class="container-iframe-native">
+						<div class="iframe-video-native">
+			<video width="640" height="360" id="video-native-2013173"></video>
+		</div>
+						
+					</div>
+
+					<div class="avatar-native" id="avatar-native"><div class="image-avatar-native"><img id="image-avatar-native" src="./admicro-logo_17643126829102.png"></div></div>
+				</div>
+				<div class="bottom-native right-native">
+					<div class="cotainer-slide-native">
+						<div class="bg-item1"></div>
+						<div class="slide-native" id="slide-native">
+							
+	  		
+	  	
+	  		
+	  	
+	  		
+	  	
+	  		
+	  	
+	  		
+	  	
+						<div id="item-2" class="item-native item" style="background-image: url(//adi.admicro.vn/adt/cpc/tvcads/2025/07/motion-art-360x540-them_360x54_17702146186987.jpg);">
+	  			<div class="container-item">
+	  				<div class="left top">
+	  				<div class="content-image"><img src="./motion-art-360x540-them_360x54_17702146186987.jpg"></div>
+	  					
+	  				</div>
+	  				<div class="right bottom content">
+	  					<div class="content-text">
+	  						<div class="title-item" id="title-item_2"><div class="name" id="title_2">Ưu đãi lên tới 96 triệu đồng</div></div>
+	  						<div class="sapo-item" id="sapo-item_2"><div class="des" id="sapo_2">Bao gồm gói Gia hạn bảo hành lên 8 năm hoặc 120.000 km và Quyền lợi Hội viên hạng bạch kim</div></div>
+	  						<div class="cta-items">
+	  							<div class="btn-epic">
+	  								<div class="button" id="button_2"><span id="span_1_2">XEM NGAY</span><span id="span_2_2">XEM NGAY</span></div>
+	  							</div>
+	  						</div>
+	  					</div>
+	  				</div>
+	  			</div>
+	  		</div><div id="item-3" class="item-native item" style="background-image: url(//adi.admicro.vn/adt/cpc/tvcads/2025/07/motion-art-360x540-them_360x54_17702146354245.jpg);">
+	  			<div class="container-item">
+	  				<div class="left top">
+	  				<div class="content-image"><img src="./motion-art-360x540-them_360x54_17702146354245.jpg"></div>
+	  					
+	  				</div>
+	  				<div class="right bottom content">
+	  					<div class="content-text">
+	  						<div class="title-item" id="title-item_3"><div class="name" id="title_3">Ưu đãi lên tới 200 triệu đồng</div></div>
+	  						<div class="sapo-item" id="sapo-item_3"><div class="des" id="sapo_3">Giá trị ưu đãi bao gồm Quyền lợi Hội viên Hyundai hạng Bạch kim</div></div>
+	  						<div class="cta-items">
+	  							<div class="btn-epic">
+	  								<div class="button" id="button_3"><span id="span_1_3">XEM NGAY</span><span id="span_2_3">XEM NGAY</span></div>
+	  							</div>
+	  						</div>
+	  					</div>
+	  				</div>
+	  			</div>
+	  		</div><div id="item-4" class="item-native item" style="background-image: url(//adi.admicro.vn/adt/cpc/tvcads/2025/07/motion-art-360x540-them_360x54_17702147228195.jpg);">
+	  			<div class="container-item">
+	  				<div class="left top">
+	  				<div class="content-image"><img src="./motion-art-360x540-them_360x54_17702147228195.jpg"></div>
+	  					
+	  				</div>
+	  				<div class="right bottom content">
+	  					<div class="content-text">
+	  						<div class="title-item" id="title-item_4"><div class="name" id="title_4">Ưu đãi lên tới 58 triệu đồng</div></div>
+	  						<div class="sapo-item" id="sapo-item_4"><div class="des" id="sapo_4">Giá trị ưu đãi bao gồm Quyền lợi Hội viên Hyundai hạng Bạch kim</div></div>
+	  						<div class="cta-items">
+	  							<div class="btn-epic">
+	  								<div class="button" id="button_4"><span id="span_1_4">XEM NGAY</span><span id="span_2_4">XEM NGAY</span></div>
+	  							</div>
+	  						</div>
+	  					</div>
+	  				</div>
+	  			</div>
+	  		</div><div id="item-0" class="item-native item" style="background-image: url(//adi.admicro.vn/adt/cpc/tvcads/2025/07/motion-art-360x540-them_360x54_17702141739303.jpg);">
+	  			<div class="container-item">
+	  				<div class="left top">
+	  				<div class="content-image"><img src="./motion-art-360x540-them_360x54_17702141739303.jpg"></div>
+	  					
+	  				</div>
+	  				<div class="right bottom content">
+	  					<div class="content-text">
+	  						<div class="title-item" id="title-item_0"><div class="name" id="title_0">Ưu đãi lên tới 220 triệu đồng</div></div>
+	  						<div class="sapo-item" id="sapo-item_0"><div class="des" id="sapo_0">Bao gồm gói Gia hạn bảo hành lên 8 năm hoặc 120.000 km và Quyền lợi Hội viên hạng bạch kim</div></div>
+	  						<div class="cta-items">
+	  							<div class="btn-epic">
+	  								<div class="button" id="button_0"><span id="span_1_0">XEM NGAY</span><span id="span_2_0">XEM NGAY</span></div>
+	  							</div>
+	  						</div>
+	  					</div>
+	  				</div>
+	  			</div>
+	  		</div><div id="item-1" class="item-native item" style="background-image: url(//adi.admicro.vn/adt/cpc/tvcads/2025/07/motion-art-360x540-them_360x54_17702143713365.jpg);">
+	  			<div class="container-item">
+	  				<div class="left top">
+	  				<div class="content-image"><img src="./motion-art-360x540-them_360x54_17702143713365.jpg"></div>
+	  					
+	  				</div>
+	  				<div class="right bottom content">
+	  					<div class="content-text">
+	  						<div class="title-item" id="title-item_1"><div class="name" id="title_1">Ưu đãi lên tới 220 triệu đồng</div></div>
+	  						<div class="sapo-item" id="sapo-item_1"><div class="des" id="sapo_1">Bao gồm gói Gia hạn bảo hành lên 8 năm hoặc 120.000 km và Quyền lợi Hội viên hạng bạch kim</div></div>
+	  						<div class="cta-items">
+	  							<div class="btn-epic">
+	  								<div class="button" id="button_1"><span id="span_1_1">XEM NGAY</span><span id="span_2_1">XEM NGAY</span></div>
+	  							</div>
+	  						</div>
+	  					</div>
+	  				</div>
+	  			</div>
+	  		</div></div>
+						<div class="btn-slide-native buttons">
+								<button id="btn-prev-native">
+									
+		<svg xmlns="https://www.w3.org/2000/svg" viewBox="0 0 100 53.44">
+						<g id="Layer_2" data-name="Layer 2">
+							<g id="Layer_1-2" data-name="Layer 1">
+								<path d="M4.32,33H73V51.2c0,2.39,1.36,2.95,3.05,1.27l22.7-22.7a4.32,4.32,0,0,0,0-6.1L76,1C74.35-.71,73-.15,73,2.24V20.49H4.32A4.31,4.31,0,0,0,0,24.8v3.82A4.32,4.32,0,0,0,4.32,33Z"></path>
+							</g>
+						</g>
+					</svg>
+	
+								</button>
+								<button id="btn-next-native">
+									
+		<svg xmlns="https://www.w3.org/2000/svg" viewBox="0 0 100 53.44">
+						<g id="Layer_2" data-name="Layer 2">
+							<g id="Layer_1-2" data-name="Layer 1">
+								<path d="M4.32,33H73V51.2c0,2.39,1.36,2.95,3.05,1.27l22.7-22.7a4.32,4.32,0,0,0,0-6.1L76,1C74.35-.71,73-.15,73,2.24V20.49H4.32A4.31,4.31,0,0,0,0,24.8v3.82A4.32,4.32,0,0,0,4.32,33Z"></path>
+							</g>
+						</g>
+					</svg>
+	
+								</button>
+						</div>
+					</div>
+				</div>
+				<div class="bg-banner-native" id="bg-banner-native" style="background-image:url(//adi.admicro.vn/adt/cpc/tvcads/2025/07/admicro_bg---800x600_17643126877122.png)"></div>
+			</div>
+			
+		</div>
+	</body></html>

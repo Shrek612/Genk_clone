@@ -1,0 +1,874 @@
+var list_item_Native_Mc=[];
+var linkClickMc="#";
+var keyzone = "nativezone_" + admid.replace("native_ad_ifr_", "");
+var list_tracking_items = [];
+var zoneId, sspId, dataMc, idBannerMC;
+var isFullPath = false;
+var ratioBanner=1;
+// var colorBg = "#fff";
+
+var extConfig = {
+    'colorBg': '#fff',
+    'btnColor': '#fff',
+    'btnBorderColor': '#333',
+    'btnTextColor': '#333'
+};
+
+ratioBanner = top.document.getElementById(keyzone).offsetWidth/580;
+
+
+var heightBannerExpand= 380*ratioBanner;
+var isCheckVideo=false;
+var isCheckImage = false;
+var admPlayerVideo;
+var playerReady = false;
+var playerNative;
+var swiperSlide;
+var focusForm = false;
+var itemInView = [];
+var loggingPathFile = parent.ADMSTORAGE.logging;
+
+if (typeof parent.window.admerrorload != 'undefined' && parent.window.admerrorload) {
+    var admPathFile = 'cdnstoremedia.com';
+} else {
+    var admPathFile = 'adi.admicro.vn';
+}
+
+function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+        var s;
+        s = document.createElement('script');
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+    });
+}
+
+function addCss(cssCode) {
+	var styleElement = document.createElement("style");
+  	styleElement.type = "text/css";
+  	if (styleElement.styleSheet) {
+    	styleElement.styleSheet.cssText = cssCode;
+  	} else {
+    	styleElement.appendChild(document.createTextNode(cssCode));
+  	}
+  	document.getElementsByTagName("head")[0].appendChild(styleElement);
+}
+
+function whenAvailable(name, callback) {
+    var interval = 10; // ms
+    window.setTimeout(function() {
+        if (window[name]) {
+            callback(window[name]);
+        } else {
+            whenAvailable(name, callback);
+        }
+    }, interval);
+}
+
+async function loadSwipper(){
+	if (!window.jQuery){
+	    await loadScript(`https://cdnstoremedia.com/adt/tvc/files/others/shopable/jquery_min.js`);
+	}
+	if (typeof Swiper == 'undefined') {
+		await loadScript(`https://cdnstoremedia.com/adt/tvc/files/others/shopable/swiper-bundle_min.js`);
+	}
+
+	var head  = document.getElementsByTagName('head')[0];
+    var link  = document.createElement('link');
+    link.id   = "cssSwipper";
+    link.rel  = 'stylesheet';
+    link.type = 'text/css';
+    link.href = 'https://cdnstoremedia.com/adt/tvc/files/others/shopable/swiper-bundle_min.css';
+    link.media = 'all';
+    head.appendChild(link);
+}
+loadSwipper();
+
+
+function onClickLanding(el) {
+	let linkid = el.getAttribute('id');
+	top.window.open(list_tracking_items[linkid], "_blank");
+	// (new Image()).src = 'https://'+loggingPathFile+'/act?p='+encodeURIComponent(dataNative.campaignid()+';'+adm_data_native.bannerid+';'+dataNative.zoneid()+';20'+linkid+'1;'+(parent.document.URL || parent.location.href))+'&re=';
+	if(top.window['nativezone_' + zoneId + '_' + sspId + 'format'].admt == true){
+        (new Image()).src = 'https://lg1.logging.admicro.vn/admt_vat?cmpg='+dataNative.campaignid()+'&items='+adm_data_native.bannerid+'&cid='+ (parseInt(el.id) + 1);
+    }
+}
+function onClickVideo(el) {
+    let linkid = 0;
+    (new Image()).src = 'https://'+loggingPathFile+'/act?p='+encodeURIComponent(dataNative.campaignid()+';'+adm_data_native.bannerid+';'+dataNative.zoneid()+';20'+linkid+'1;'+(parent.document.URL || parent.location.href))+'&re=';
+}
+
+function startBuilBanner(data){
+	var dataMc = data;
+	var pathFile = typeof data.path != 'undefined' && (data.path.indexOf(admPathFile) != -1 || data.path.indexOf('adi.vcmedia.vn') != -1) ? '' : '//' + admPathFile + '/adt/cpc/tvcads/';
+	zoneId = data.zoneid;
+ 	sspId = data.sspid;
+ 	isFullPath = data.path =="" || data.admatic == 1 ? true : false;
+
+ 	var items = typeof data.items == 'string' ? JSON.parse(data.items) : data.items;
+    if (typeof items.config != 'undefined') {
+        items.config = typeof items.config == 'string' && items.config ? JSON.parse(items.config) : items.config;
+    } else {
+        items.config = {};
+    }
+    items.list_item = typeof items.list_item == 'string' && items.list_item ? JSON.parse(items.list_item) : items.list_item;
+    linkClickMc = admLoggingClick() + encodeURIComponent(dataMc.linkclick.replace('[admdomain]', parent.document.domain).replace('[timestamp]', (new Date()).getTime()).replace('{timestamp}', (new Date()).getTime()));
+    Object.keys(items.list_item).sort().forEach(function(key) {
+        list_item_Native_Mc.push(items.list_item[key]);
+    });
+
+	idBannerMC = sspId;
+	if (items.player !== "undefined" && items.player == 1) {
+		isCheckVideo = true;
+		
+		if (typeof items.vast != 'undefined' && items.vast) {
+    	 	vastNative = items.vast;
+    	}
+	}
+	if (items.icon_type !=="undefined" && items.icon_type == 2) {
+		isCheckImage = true;
+	}
+	var bannerCta = items.more || "mua ngay";
+	if(bannerCta.length > 46){
+		bannerCta = bannerCta.slice(0, bannerCta.slice(0, 46).lastIndexOf(" "));
+	}
+	
+	if (isFullPath) {
+        var logoMc = (typeof items.avatar != 'undefined' && items.avatar) ? items.avatar : "";
+        var srcIframeMc = items.image_html5 + '?url=' + encodeURIComponent(top.window['nativezone_' + zoneId + '_' + sspId + 'format'].logging(dataMc, -1, false, true).replace('[admdomain]', top.document.domain).replace('[timestamp]', (new Date()).getTime()).replace('{timestamp}', (new Date()).getTime())) + '&admid=' + admid +'&autoplay=' + (typeof dataMc.autoplay != "undefined" && dataMc.autoplay ? 1 : 0) +"&inimg=" + items.type_slide;
+    
+    }else{
+        var logoMc = (typeof items.avatar != 'undefined' && items.avatar) ? pathFile + data.path + items.avatar : "";
+        var srcIframeMc = pathFile + data.path  + items.image_html5 + '?url=' + encodeURIComponent(top.window['nativezone_' + zoneId + '_' + sspId + 'format'].logging(dataMc, -1, false, true).replace('[admdomain]', top.document.domain).replace('[timestamp]', (new Date()).getTime()).replace('{timestamp}', (new Date()).getTime())) + '&admid=' + admid + '&autoplay=' + (typeof dataMc.autoplay != "undefined" && dataMc.autoplay ? 1 : 0) +"&inimg=" + items.type_slide;
+        
+    }
+
+	if(items.color !==""){
+		extConfig.colorBg = items.color;
+	};
+
+	if(typeof items.btn_color != 'undefined' && items.btn_color){
+        extConfig.btnColor = items.btn_color;
+    }
+
+    if(typeof items.btn_border_color != 'undefined' && items.btn_border_color){
+    	extConfig.btnBorderColor = items.btn_border_color;
+    }
+
+    if(typeof items.btn_txt_color != 'undefined' && items.btn_txt_color){
+        extConfig.btnTextColor = items.btn_txt_color;
+    }
+	var itemSlide="";
+	list_item_Native_Mc.forEach(function(value, index) {
+
+		let poster="";
+		if(value.image_16_9){
+			if (isFullPath) {
+				poster = value.image_16_9;
+			}else{
+				poster = pathFile +  data.path + value.image_16_9;
+			}
+		}
+        
+
+        if (typeof value.isHtml != 'undefined' && value.isHtml == 1) {
+        	poster = poster + '?url=' + encodeURIComponent(top.window['nativezone_' + zoneId + '_' + sspId + 'format'].logging(dataMc, -1, false, true).replace('[admdomain]', top.document.domain).replace('[timestamp]', (new Date()).getTime()).replace('{timestamp}', (new Date()).getTime())) + '&admid=' + admid + '&bannerid=' + adm_data_native.bannerid +'&autoplay=' + (typeof dataMc.autoplay != "undefined" && dataMc.autoplay ? 1 : 0) +"&inimg=" + items.type_slide;
+        }
+		let titleItem = value.title;
+
+		if(titleItem.length > 52){
+			titleItem = titleItem.slice(0, titleItem.slice(0, 52).lastIndexOf(" ")) + "...";
+		}
+
+		let tracking_items = admLoggingClick() + encodeURIComponent(value.tracking_items.replace('[admdomain]', parent.document.domain).replace('[timestamp]', (new Date()).getTime()).replace('{timestamp}', (new Date()).getTime()));
+
+        if (value.tracking_items == "" || value.tracking_items == 'undefined') {
+            list_tracking_items.push(linkClickMc);
+        }else{
+            list_tracking_items.push(tracking_items);
+        }
+
+		if (isCheckVideo == true && index == 0) {
+			var par = {
+	            file: "https://cdnstoremedia.com/adt/banners/nam2015/4043/min_html5/media/linhnguyenthinhat/2021_10_29/0035131502.mp4",
+	            _site: "kenh14",
+	            vast: vastNative,
+	            skipads: false,
+	            autoplay: false,
+	            filler: true,
+	            replay: false,
+	            onlyAds: true,
+	            tvcOption: "native",
+	            _controlbar: "hide",
+	            control: true,
+	            boxVideoID: "boxSponsorVideo",
+	            mute: true,
+	            uriLanding:list_tracking_items[0],
+	            adThumbnail: poster,
+	            poster:poster
+	        };
+	        playerNative = new createPlayerNative(par);
+	        var widthVideoMc = 313.78*ratioBanner;
+	        var heightVideoMc = 176.5*ratioBanner;
+			
+			itemSlide += `
+				<div class="swiper-slide" style="cursor: pointer;" id="swiper-slide-${idBannerMC}" onclick="onClickVideo(this)">
+					<div class="image-slide" id="image-slide-${idBannerMC}">
+						<div class="video-mc normal-video-mc" id="popup-video-mc-${idBannerMC}" style ="width:${widthVideoMc}px; height:${heightVideoMc}px;border-radius:6px;"><video width="${widthVideoMc}" height="${heightVideoMc}" id="video-mc-${idBannerMC}" style="border-radius:6px;"></video></div>
+					</div>
+				</div>
+			`;
+		}else{
+			if (isCheckImage) {
+				itemSlide += `
+					<div class="swiper-slide clickSlideItems" onclick="onClickLanding(this)" style="cursor: pointer;" id="${index}">
+						<div id="image-items-${idBannerMC}">
+							<div class="image-slide">${(typeof value.isHtml != 'undefined' && value.isHtml == 1) ? '<iframe class="iframe-item-mc" id="iframe-items-'+index+'" scrolling="no" frameborder="0" scroll="no" src="'+poster+'"></iframe>' : '<image src="'+poster+'">'}</div>
+						</div>
+					</div>
+				`;
+			}else{
+				if(index == 0){
+					itemSlide += `
+						<div class="swiper-slide clickSlideItems" onclick="onClickLanding(this)" style="cursor: pointer;" id="${index}">
+							<div id="image-items-${idBannerMC}">
+								<div class="image-slide">${(typeof value.isHtml != 'undefined' && value.isHtml == 1) ? '<iframe class="iframe-item-mc" id="iframe-items-'+index+'" scrolling="no" frameborder="0" scroll="no" src="'+poster+'"></iframe>' : '<image src="'+poster+'">'}</div>
+							</div>
+						</div>
+					`;
+				}else{
+					itemSlide += `
+						<div class="swiper-slide swiper-slide-defaul clickSlideItems" onclick="onClickLanding(this)" style="cursor: pointer;" id="${index}">
+							<div class="defaul-items-${idBannerMC}">
+								<div class="image-slide">${(typeof value.isHtml != 'undefined' && value.isHtml == 1) ? '<iframe class="iframe-item-mc" id="iframe-items-'+index+'" scrolling="no" frameborder="0" scroll="no" src="'+poster+'"></iframe>' : '<image src="'+poster+'">'}</div>
+								<div class="title-slide">
+									<div class="tile"><p>${titleItem}</p></div>
+									<div class="icon-cta">
+										<div class="icon-btn">
+											<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+											<path d="M5.40381 4.90381L5.40381 6.51247L11.8385 6.51247L4.82929 13.5217L5.97834 14.6707L12.9875 7.66152L12.9875 14.0962L14.5962 14.0962V4.90381H5.40381Z" fill="#333333"/>
+											</svg>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					`;
+				}
+				
+			}
+			
+		}
+		
+	});
+
+	var htmlMc = `
+		<div id="native-box-mc-${idBannerMC}" onclick="addMoreLogging(this)">
+			<div id="native-banner-${idBannerMC}">
+				<div id="native-banner-html-${idBannerMC}">
+					<iframe id="native-banner-iframe-${idBannerMC}" scrolling="no" frameborder="0" src="${srcIframeMc}" scroll="no"></iframe>
+				</div>
+			</div>
+			<div id="native-slide-${idBannerMC}">
+				<div id="native-slide-head-${idBannerMC}">
+					<div id="native-left-${idBannerMC}">
+						<div id="native-logo-${idBannerMC}">
+							${logoMc !== "" ? '<img src="'+logoMc+'">':''}
+						</div>
+					</div>
+					<div id="native-right-${idBannerMC}">
+						<div id="native-cta-${idBannerMC}">
+							<div id="native-text-cta-${idBannerMC}">${bannerCta}</div>
+							<div id="native-svg-cta-${idBannerMC}">
+								<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+								<path d="M4.66666 11.3333L11.3333 4.66667" stroke="#333333" stroke-linecap="round" stroke-linejoin="round"/>
+								<path d="M4.66666 4.66667H11.3333V11.3333" stroke="#333333" stroke-linecap="round" stroke-linejoin="round"/>
+								</svg>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div id="native-slide-body-${idBannerMC}">
+					<div id="wrapper-slide-mc-${idBannerMC}">
+						<div class="nativead-mc-swiper swiper-container mySwiper" id="mySwiper-${idBannerMC}">
+							<div class="swiper-wrapper">${itemSlide}</div>
+							<div id="swipper-button-${idBannerMC}">
+								<div class="swiper-button-prev">
+									<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+									<path d="M16.6667 12H7.33333" stroke="#BDBDBD" stroke-linecap="round" stroke-linejoin="round"/>
+									<path d="M12 7.33334L7.33333 12L12 16.6667" stroke="#BDBDBD" stroke-linecap="round" stroke-linejoin="round"/>
+									<rect x="-0.3" y="0.3" width="23.4" height="23.4" rx="11.7" transform="matrix(-1 0 0 1 23.4 0)" stroke="#BDBDBD" stroke-width="0.6"/>
+									</svg>
+								</div>
+								<div class="swiper-button-next">
+									<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+									<path d="M7.33334 12H16.6667" stroke="#BDBDBD" stroke-linecap="round" stroke-linejoin="round"/>
+									<path d="M12 7.33334L16.6667 12L12 16.6667" stroke="#BDBDBD" stroke-linecap="round" stroke-linejoin="round"/>
+									<rect x="0.3" y="0.3" width="23.4" height="23.4" rx="11.7" stroke="#BDBDBD" stroke-width="0.6"/>
+									</svg>
+
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	`;
+
+	var cssMc = `
+		 @font-face {
+            font-family: 'Inter';
+            src: url('https://cdnstoremedia.com/adt/cpc/cpm7k/html/upload/2024/06/fonts/Inter-Regular.woff2');
+            font-weight: 400;
+            font-style: normal;
+
+        }
+        .iframe-item-mc{
+            width:${ratioBanner * 313.78}px;
+            height:${ratioBanner * 176.5}px;
+            border-radius: 6px;
+        }
+        #native-box-mc-${idBannerMC}{
+        	cursor:pointer;
+        	border: solid 1px #d9d9d9;
+        	border-radius: 8px;
+    		overflow: hidden;
+        }
+        #native-logo-${idBannerMC}{
+        	max-width:${ratioBanner * 140}px;
+        	max-height:${ratioBanner * 24}px;
+        }
+        #native-logo-${idBannerMC} img{
+        	width:100%;
+        	height:auto;
+        	max-width:${ratioBanner * 140}px;
+            max-height:${ratioBanner * 24}px;
+        }
+        #native-slide-${idBannerMC}{
+        	margin-top: -${ratioBanner * 8}px;
+        	position:relative;
+        	z-index:2;
+        	background:${extConfig.colorBg};
+        	border-radius: ${ratioBanner * 8}px ${ratioBanner * 8}px 0px 0px
+        }
+        #native-slide-head-${idBannerMC}{
+        	display:flex;
+        	justify-content: space-between;
+        	padding:${ratioBanner * 11}px ${ratioBanner * 12}px;;
+        }
+        #native-slide-body-${idBannerMC}{
+        	padding:0px ${ratioBanner * 11.5}px ${ratioBanner * 11.5}px ${ratioBanner * 11.5}px;
+        }
+        #native-right-${idBannerMC}{
+        	margin-right:${ratioBanner * 76}px;
+        }
+        #native-cta-${idBannerMC}{
+        	display: flex;
+		    cursor: pointer;
+		    border: solid 0.6px ${extConfig.btnBorderColor};
+		    background:${extConfig.btnColor};
+		    border-radius: 30px;
+		    height: ${ratioBanner * 18}px;
+		    line-height: ${ratioBanner * 18}px;
+		    padding: ${ratioBanner * 2}px ${ratioBanner * 17}px;
+        }
+        #native-banner-html-${idBannerMC}{
+        	width:${ratioBanner * 580}px;
+        	height:${ratioBanner * 148}px;
+        }
+        #native-banner-iframe-${idBannerMC}{
+        	width:${ratioBanner * 580}px;
+        	height:${ratioBanner * 148}px;
+        }
+        #native-text-cta-${idBannerMC}{
+        	font-family:Inter;
+        	font-size:10px;
+        	font-weight:700;
+        	font-style:normal;
+        	text-transform: uppercase;
+        	color:${extConfig.btnTextColor};
+        }
+
+		#native-svg-cta-${idBannerMC} svg path{
+            stroke: ${extConfig.btnTextColor}
+        }
+
+        #native-cta-${idBannerMC}:hover{
+        	background:#333;
+        }
+        #native-cta-${idBannerMC}:hover #native-svg-cta-${idBannerMC}{
+         	transform: rotate(45deg);
+         	transition-duration: 0.3s;
+        }
+        #native-cta-${idBannerMC}:hover #native-svg-cta-${idBannerMC} svg path{
+         	stroke:#fff;
+        }
+        #native-cta-${idBannerMC}:hover #native-text-cta-${idBannerMC}{
+        	color:#fff;
+        }
+        #native-svg-cta-${idBannerMC}{
+        	display:flex;
+        	align-items:center;
+        	margin-left: ${ratioBanner * 3}px;
+        }
+        .swiper-button-next:after, .swiper-rtl .swiper-button-prev:after{
+			content:none!important;
+		}
+		.swiper-button-prev:after, .swiper-rtl .swiper-button-next:after{
+			content:none!important;
+		}
+		#swipper-button-${idBannerMC}{
+			position: absolute;
+		    right: ${ratioBanner * 12}px;
+		    top: -${ratioBanner * 34}px;
+		    width: ${ratioBanner * 58}px;
+		    height: ${ratioBanner * 24}px;
+		}
+		.swiper-button-prev, .swiper-rtl .swiper-button-next{
+			left:0px!important;
+		}
+		.swiper-button-next, .swiper-rtl .swiper-button-prev{
+			right:0px!important;
+		}
+		#wrapper-slide-mc-${idBannerMC}{
+			position:relative;
+		}
+        #swipper-button-${idBannerMC} svg path{
+            stroke:#333;
+        }
+        #swipper-button-${idBannerMC} svg rect{
+            stroke:#333;
+        }
+		 #swipper-button-${idBannerMC} .swiper-button-next:hover svg path{
+			stroke:#fff!important;
+		}
+		 #swipper-button-${idBannerMC} .swiper-button-next:hover svg rect{
+			stroke:#333!important;
+		}
+		.swiper-button-prev:hover svg rect{
+			stroke:#333!important;
+		}
+		#swipper-button-${idBannerMC} svg{
+            background:#fff;
+            border-radius:50%;
+        }
+         #swipper-button-${idBannerMC} .swiper-button-next:hover svg{
+			background:#333!important;
+			border-radius:50%;
+		}
+		 #swipper-button-${idBannerMC} .swiper-button-prev:hover svg path{
+			stroke:#fff!important;
+		}
+		 #swipper-button-${idBannerMC} .swiper-button-prev:hover svg{
+			background:#333!important;
+			border-radius:50%;
+		}
+		.defaul-items-${idBannerMC} .image-slide{
+			width:${ratioBanner * 160}px;
+			height:${ratioBanner * 90}px;
+			padding:${ratioBanner * 10}px;
+			transition-duration: 0.3s;
+    		transition-property: width, height, padding;
+		}
+		.defaul-items-${idBannerMC} .title-slide{
+		    display: flex;
+		    justify-content: space-between;
+		    width: ${ratioBanner * 160}px;
+		    margin: 0 auto;
+		    transition-duration: 0.3s;
+    		transition-property: width, height, padding;
+    		min-height:54px;
+			
+		}
+		.defaul-items-${idBannerMC} .icon-cta{
+			width:${ratioBanner * 38}px;
+			display: flex;
+		    align-items: center;
+		    justify-content: right;
+		    position:relative;
+		}
+		.defaul-items-${idBannerMC} .icon-btn{
+			display: flex;
+		    align-items: center;
+		    justify-content: center;
+		    width: ${ratioBanner * 28}px;
+		    height: ${ratioBanner * 28}px;
+		    border-radius: 50%;
+		    border: solid 1px #333333;
+		    position:absolute;
+		    bottom:4px;
+		}
+		.defaul-items-${idBannerMC} .tile{
+			min-height:36px;
+		}
+		.defaul-items-${idBannerMC} .tile p{
+			font-family: Inter;
+			font-size:13px;
+		    display: -webkit-box;
+		    -webkit-line-clamp: 3;
+		    -webkit-box-orient: vertical;
+		    overflow: hidden;
+		    line-height: 18px;
+		    max-height: 54px;
+		    width: ${ratioBanner * 123}px;
+		    margin: 0 auto;
+		    color:#000;
+		}
+		.defaul-items-${idBannerMC}:hover .icon-btn{
+			background:#333;
+		}
+		.defaul-items-${idBannerMC}:hover .icon-btn{
+			transform: rotate(45deg);
+    		transition-duration: 0.3s;
+		}
+		.defaul-items-${idBannerMC}:hover .icon-btn svg{
+			stroke:#fff;
+		}
+		.defaul-items-${idBannerMC}:hover .icon-btn svg path{
+			fill:#fff;
+		}
+		.defaul-items-${idBannerMC}:hover .title-slide{
+			padding-top: ${ratioBanner * 3}px;
+		}
+		.defaul-items-${idBannerMC}:hover .image-slide{
+			
+			padding: 0px 0px ${ratioBanner * 10}px; 0px;
+			width:${ratioBanner * 180}px;
+			height: ${ratioBanner * 101}px;
+		
+		}
+		.image-slide{
+			width:100%;
+			border-radius:6px;
+		}
+		.image-slide img{
+			width:100%;
+			border-radius:6px;
+		}
+		#popup-video-mc-${idBannerMC}{
+			transition-duration: 0.3s;
+			transition-property: width, height, margin-top;
+		}
+		#video-mc-${idBannerMC}{
+			border-radius:6px;
+		}
+		.defaul-items-${idBannerMC}{
+			width: ${ratioBanner * 180}px;
+			height: ${ratioBanner * 180}px;
+			background: rgba(255, 255, 255, 1);
+		    box-shadow: 0px 4px 16px rgba(0, 0, 0, 0.16);
+		    border-radius: 6px;
+		}
+		.swiper-slide:first-child{
+			width:56.5371%;
+		}
+		.swiper-slide-defaul{
+			width: 31.802%!important;
+		}
+		.ITVCPlayer-border-animation{
+			display:none;
+		}
+		.AdsTestPlayer-border-animation{
+			display:none;
+		}
+		.ad-overlay{
+			display:none;
+		}
+	`;
+
+	cssMc += '.AdsTestPlayer .AdsTestPlayer-animation-box{display:none !important;}.AdsTestPlayer .thumbnail{background-size:contain !important;}';
+
+
+	document.body.innerHTML = htmlMc;
+	addCss(cssMc);
+
+	whenAvailable("Swiper", function(name) {
+        // do something
+        // do something
+        if (isCheckImage) {
+        	swiperSlide = new name('.mySwiper', {
+	        	slidesPerView: 1.745,
+	          	spaceBetween: 10,
+	          	autoHeight: true,
+	          	autoplay: {
+				 	delay: 3000,
+				},
+	          	navigation: {
+				    nextEl: '.swiper-button-next',
+				    prevEl: '.swiper-button-prev',
+				},
+		        on: {
+		            init : function(){
+						changeBoxHeight();
+					},
+					resize: function(){
+						changeBoxHeight();
+					},
+		            activeIndexChange: function(v) {
+						checkSend();
+					},
+					slideChangeTransitionEnd: function(swiper) {
+						(new Image()).src = 'https://'+loggingPathFile+'/act?p='+encodeURIComponent(dataNative.campaignid()+';'+adm_data_native.bannerid+';'+dataNative.zoneid()+';20'+ swiper.activeIndex +'2;'+(parent.document.URL || parent.location.href));
+					}
+		        },
+	        });
+        }else{
+        	swiperSlide = new name('.mySwiper', {
+	        	slidesPerView: "auto",
+	          	spaceBetween: 10,
+	          	autoHeight: true,
+	          	autoplay: {
+				 	delay: 3000,
+				},
+	          	navigation: {
+				    nextEl: '.swiper-button-next',
+				    prevEl: '.swiper-button-prev',
+				},
+		        on: {
+					init : function(){
+						changeBoxHeight();
+					},
+					resize: function(){
+						changeBoxHeight();
+					},
+		            activeIndexChange: function(swiper) {
+						checkSend();
+					}, 
+					slideChange: function() {
+	                    checkPlayVideo();
+	                },
+					slideChangeTransitionEnd: function(swiper) {
+						(new Image()).src = 'https://'+loggingPathFile+'/act?p='+encodeURIComponent(dataNative.campaignid()+';'+adm_data_native.bannerid+';'+dataNative.zoneid()+';20'+ swiper.activeIndex +'2;'+(parent.document.URL || parent.location.href));
+					}
+		        },
+	        });
+        }
+        
+    });
+
+	if (isCheckVideo) {
+		playerNative.drawPlayer("video-mc-" + idBannerMC);
+		
+	}
+	
+	
+
+    setTimeout(function(){
+    	parent.document.getElementById(keyzone).style.display = "block";
+		
+    	try{
+			document.getElementById("image-slide-"+idBannerMC).addEventListener("mouseover", popupVideoMc, false);
+    		document.getElementById("image-slide-"+idBannerMC).addEventListener("mouseout", defaulVideoMc, false);
+    		
+		}catch(e){}
+    	try{
+    		document.getElementById("mySwiper-"+idBannerMC).addEventListener("mouseover", stopAutoPlaySlide, false);
+    		document.getElementById("mySwiper-"+idBannerMC).addEventListener("mouseout", startAutoPlaySlide, false);
+    	}catch(e){
+
+    	}
+    	try{
+    		document.getElementById("iframe-items-0").addEventListener("mouseover", stopAutoPlaySlide, false);
+    		document.getElementById("iframe-items-0").addEventListener("mouseout", startAutoPlaySlide, false);
+    		document.getElementById("iframe-items-1").addEventListener("mouseover", stopAutoPlaySlide, false);
+    		document.getElementById("iframe-items-1").addEventListener("mouseout", startAutoPlaySlide, false);
+    		document.getElementById("iframe-items-2").addEventListener("mouseover", stopAutoPlaySlide, false);
+    		document.getElementById("iframe-items-2").addEventListener("mouseout", startAutoPlaySlide, false);
+    		document.getElementById("iframe-items-3").addEventListener("mouseover", stopAutoPlaySlide, false);
+    		document.getElementById("iframe-items-3").addEventListener("mouseout", startAutoPlaySlide, false);
+    		document.getElementById("iframe-items-4").addEventListener("mouseover", stopAutoPlaySlide, false);
+    		document.getElementById("iframe-items-4").addEventListener("mouseout", startAutoPlaySlide, false);
+    	}catch(e){
+
+    	}
+    	
+
+    	// top.document.addEventListener('scroll', function () {
+		//    	if(isInViewport(top.document.getElementById(keyzone)) && isCheckVideo){
+		// 		if(playerReady){playerNative.play();}
+		//    	}else{
+		//    		if(playerReady){playerNative.pause();}
+		//    	}
+
+		// }, {
+		//     passive: true
+		// });
+
+		if (top.document.getElementById(keyzone).closest('.light-box-content') != null) {
+			top.admaddEventListener(top.document.querySelector('.light-box-content'), "scroll", function () {
+				if(isInViewport(top.document.getElementById(keyzone)) && isCheckVideo && swiperSlide.activeIndex == 0){
+					if(playerReady){playerNative.play();}
+				}else{
+					if(playerReady){playerNative.pause();}
+				}
+
+				checkSend();
+			})
+		} else {
+			top.admaddEventListener(top.window, "scroll", function () {
+				if(isInViewport(top.document.getElementById(keyzone)) && isCheckVideo && swiperSlide.activeIndex == 0){
+					if(playerReady){playerNative.play();}
+				}else{
+					if(playerReady){playerNative.pause();}
+				}
+
+				checkSend();
+			})
+		}
+
+        document.getElementById('native-slide-head-'+idBannerMC).addEventListener("click", function(){
+            top.window.open(linkClickMc, "_blank");
+        }); 
+
+        try{
+	        if(top.document.domain == "soha.vn" && typeof(parent._ADM_Channel)!='undefined' && parent._ADM_Channel.indexOf('home')==-1 && parent._ADM_Channel.indexOf('detail')==-1){
+	           top.document.getElementById(keyzone).style.marginBottom = "25px";
+	        }
+	    }
+	    catch(e){} 	
+    }, 500);
+    function stopAutoPlaySlide(){
+    	swiperSlide.autoplay.stop();
+    }
+    function startAutoPlaySlide(){
+    	if (focusForm) {
+    		swiperSlide.autoplay.stop();
+    	}else{
+    		swiperSlide.autoplay.start();
+    	}
+    	
+    }
+    function checkPlayVideo(){
+        if (playerReady) {
+            if (swiperSlide.activeIndex == 0) {
+                playerNative.play();
+                playerNative.mute();
+            }else{
+                playerNative.pause();
+            }    
+        }
+    }
+    function popupVideoMc(){
+    	if (swiperSlide.activeIndex == 0) {
+    		document.getElementById("swipper-button-" + idBannerMC).style.display="none";
+	    	document.getElementById("popup-video-mc-" + idBannerMC).style.width = 580*ratioBanner + "px";
+	    	document.getElementById("popup-video-mc-" + idBannerMC).style.height = 380*ratioBanner + "px";
+	    	document.getElementById("popup-video-mc-" + idBannerMC).style.position = "relative";
+	    	document.getElementById("popup-video-mc-" + idBannerMC).style.marginTop = - 188*ratioBanner + "px";
+	    	document.getElementById("popup-video-mc-" + idBannerMC).style.marginLeft = - 12*ratioBanner + "px";
+	    	document.getElementById("swiper-slide-" + idBannerMC).style.zIndex="9999";
+	    	playerNative.height(380*ratioBanner);
+	    	playerNative.width(580*ratioBanner);
+	    	swiperSlide.autoplay.stop()
+    	}
+    	
+
+    }
+    function defaulVideoMc(){
+    	document.getElementById("swipper-button-" + idBannerMC).style.display="block";
+    	document.getElementById("popup-video-mc-" + idBannerMC).style.width = 313.78*ratioBanner + "px";
+    	document.getElementById("popup-video-mc-" + idBannerMC).style.height = 176.5*ratioBanner + "px";
+    	document.getElementById("popup-video-mc-" + idBannerMC).style.position = "relative";
+    	document.getElementById("popup-video-mc-" + idBannerMC).style.marginTop = "0px";
+    	document.getElementById("popup-video-mc-" + idBannerMC).style.marginLeft = "0px";
+    	document.getElementById("swiper-slide-" + idBannerMC).style.zIndex="9999";
+    	playerNative.height(176.5*ratioBanner);
+    	playerNative.width(313.78*ratioBanner);
+    	swiperSlide.autoplay.start();
+    }
+
+}
+
+function checkSend() {
+	var listItem = document.querySelectorAll('.swiper-slide');
+	var nativeZone = parent.document.getElementById(keyzone);
+	listItem.forEach(function(v, i){
+		var el = document.getElementById(v.id);
+
+		if(!itemInView.includes(v.id) && parent.VisSense(nativeZone).isVisible() && VisSense(el).isVisible()){
+			itemInView.push(v.id);
+
+			//send logging view item
+
+			if (typeof parent.window.admerrorload != 'undefined' && parent.window.admerrorload) {
+                (new Image()).src = 'https://contineljs.com/act?p=' + encodeURIComponent(dataNative.campaignid() + ';' + adm_data_native.bannerid + ';' + dataNative.zoneid() + ';20'+ i +'2;' + (parent.document.URL || parent.location.href));
+            } else {
+                (new Image()).src = 'https://'+ (typeof parent.ADMStorageFileCDN != 'undefined' ? parent.ADMStorageFileCDN.logging : parent.ADMSTORAGE.logging) +'/act?p=' + encodeURIComponent(dataNative.campaignid() + ';' + adm_data_native.bannerid + ';' + dataNative.zoneid() + ';20'+ i +'2;' + (parent.document.URL || parent.location.href));
+            }
+		}
+	});
+}
+
+function changeBoxHeight() {
+	parent.document.getElementById(admid).style.height = heightBannerExpand + "px";
+	parent.document.getElementById(keyzone).style.height = heightBannerExpand + 20 + "px";
+	parent.document.getElementById(keyzone).style.clear = "both";
+	if (top.document.domain == "housenhome.com.vn") {
+		parent.document.getElementById(keyzone).style.maxWidth = "960px";
+		parent.document.getElementById(admid).style.maxWidth = "960px";
+	}
+}
+
+function createPlayerNative(par) {
+    var secureToken = "L3NlY3VyZS92ZXJpZnkveHZxcmNhZGhlYmZpMHY1dm5zM2Ywd3d3a3Y2MDdkMDgvMTAwNTkxL2V5SmhiR2NpT2lKSVV6STFOaUlzSW5SNWNDSTZJa3BYVkNKOS5leUp5WldZaU9pSWlMQ0poY0hCclpYa2lPaUo0ZG5GeVkyRmthR1ZpWm1rd2RqVjJibk16WmpCM2QzZHJkall3TjJRd09DSXNJbkJzWVhsbGNpSTZJakV3TURVNU1TSXNJbWxuYm05eVpVVjRjR2x5WVhScGIyNGlPblJ5ZFdVc0ltbGhkQ0k2TVRZNE56UTVNemd5TkN3aVpYaHdJam94TmpnM05Ea3pPVFEwZlEuZTNVMllyRFVZWDlnWWlvWnhsMzdxdElxZC1haFZER0JiWmtjQmYwT0lDYw==";
+    var params = par;
+
+    this.drawPlayer = function(idPlayerVideo) {
+        playerInitScript(idPlayerVideo, {
+            params: params,
+            secure: secureToken,
+        }, function() {
+            playerReady = true;
+            admPlayerVideo = this;
+
+        });
+    }
+    this.play = function() {
+        admPlayerVideo.play();
+    }
+    this.pause = function() {
+        admPlayerVideo.pause();      
+    }
+    this.mute = function() {
+        admPlayerVideo.muted(true);
+    }
+    this.unmute = function() {
+        admPlayerVideo.muted(false);
+        var volume = admPlayerVideo.volume();
+        if (volume == 0) admPlayerVideo.volume(0.5);
+    }
+    this.width = function(w) {
+        admPlayerVideo.width(w);
+    }
+    this.height = function(h) {
+        admPlayerVideo.height(h);
+    }
+    this.dispose = function() {
+        admPlayerVideo.dispose();
+    }
+}
+
+function isInViewport(el) {
+    const rect = el.getBoundingClientRect();
+    return (
+        rect.top + 180 >= 0 &&
+        rect.left >= 0 &&
+        rect.bottom <= (top.window.innerHeight || top.document.documentElement.clientHeight) &&
+        rect.right <= (top.window.innerWidth || top.document.documentElement.clientWidth)
+
+    );
+}
+
+window.addEventListener(
+  "message",
+  (event) => {
+    if (event.data == "focusin"){ focusForm = true}
+    if (event.data == "focusout"){focusForm =  false}
+
+    // …
+  },
+  false,
+);
